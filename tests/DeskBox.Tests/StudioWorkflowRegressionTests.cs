@@ -31,12 +31,13 @@ public sealed class StudioWorkflowRegressionTests
     [Fact]
     public async Task FutureVersionExports_AreRejectedAndKeepOriginalBytes()
     {
-        // At app version 1.6.4 the old 1.6.4 preview-minimum recovery copy is no longer reachable:
-        // 1.6.4 manifests are compatible now, so future-version packages must be rejected outright.
+        // The old 1.6.4 preview-minimum recovery copy is only reachable on the 1.6.3 runtime,
+        // so a future-version package (minimum far beyond any shipped app version) must be
+        // rejected outright regardless of the current release.
         const string manifest = """
         {"id":"user.fork-test","name":"Test","origin":"local","version":"1.0.0","schemaVersion":1,
          "design":{"accent":"teal"},"root":"txt","elements":{"txt":{"type":"Text","text":"test"}},
-         "minAppVersion":"1.6.5","requiredFeatures":["design"]}
+         "minAppVersion":"10.0.0","requiredFeatures":["design"]}
         """;
         var temp = Directory.CreateTempSubdirectory("deskbox-preview-copy-");
         try
@@ -48,8 +49,8 @@ public sealed class StudioWorkflowRegressionTests
             await Assert.ThrowsAsync<CustomWidgetIncompatibleVersionException>(() => CustomWidgetPackageService.ReadWorkshopImportAsync(path,()=>Task.FromResult(false)));
             await Assert.ThrowsAsync<CustomWidgetIncompatibleVersionException>(() => CustomWidgetPackageService.ReadWorkshopImportAsync(path,()=>Task.FromResult(true)));
             Assert.Equal(original,await File.ReadAllBytesAsync(path));
-            Assert.Null(WidgetFeatureRequirements.PreviewExportCopy(manifest.Replace("1.6.5","1.6.4")));
-            Assert.Null(WidgetFeatureRequirements.PreviewExportCopy(manifest.Replace("1.6.5","9.9.9")));
+            Assert.Null(WidgetFeatureRequirements.PreviewExportCopy(manifest.Replace("10.0.0","1.6.4")));
+            Assert.Null(WidgetFeatureRequirements.PreviewExportCopy(manifest.Replace("10.0.0","9.9.9")));
             Assert.Null(WidgetFeatureRequirements.PreviewExportCopy(manifest.Replace("[\"design\"]","[\"unknown\"]")));
         }
         finally { temp.Delete(true); }
@@ -299,7 +300,7 @@ public sealed class StudioWorkflowRegressionTests
         Assert.False(CustomWidgetManifestParser.IsIncompatibleClientVersion(CustomWidgetManifestParser.Parse(old.ToJsonString()).Diagnostics));
         Assert.Equal("1.6.3",JsonNode.Parse(WidgetFeatureRequirements.Stamp(old.ToJsonString()))!["minAppVersion"]!.ToString());
         old["isCustomized"]=true;
-        old["minAppVersion"]="1.6.5";
+        old["minAppVersion"]="10.0.0";
         Assert.True(CustomWidgetManifestParser.IsIncompatibleClientVersion(CustomWidgetManifestParser.Parse(old.ToJsonString()).Diagnostics));
         old["isCustomized"]=false;
         old["name"]="Different";
