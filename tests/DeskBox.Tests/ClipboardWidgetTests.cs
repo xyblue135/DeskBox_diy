@@ -1396,9 +1396,6 @@ public sealed class ClipboardWidgetTests
         Assert.Contains("\"Clipboard.Action.SaveToQuickCapture\": \"转存到随记\"", zhCn, StringComparison.Ordinal);
         Assert.Contains("\"Clipboard.Feedback.SavedToQuickCapture\": \"已转存到随记\"", zhCn, StringComparison.Ordinal);
 
-        string zhTw = File.ReadAllText(TestPaths.FromRepository("src/DeskBox/Strings/zh-TW.json"));
-        Assert.Contains("\"Clipboard.Action.SaveToQuickCapture\": \"轉存至隨記\"", zhTw, StringComparison.Ordinal);
-        Assert.Contains("\"Clipboard.Feedback.SavedToQuickCapture\": \"已轉存至隨記\"", zhTw, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -2553,25 +2550,25 @@ public sealed class ClipboardWidgetTests
             Assert.Contains(nameof(ClipboardWidgetViewModel.PasteQueueSkipText), changedProps);
             Assert.Contains(nameof(ClipboardWidgetViewModel.PasteQueueStopTooltip), changedProps);
 
-            Assert.Equal("Paste", vm.PasteQueuePasteText);
-            Assert.Equal("Paste to active window", vm.PasteQueuePasteTooltip);
-            Assert.Equal("Skip", vm.PasteQueueSkipText);
-            Assert.Equal("Exit Paste Queue", vm.PasteQueueStopTooltip);
+            Assert.Equal("直接粘贴", vm.PasteQueuePasteText);
+            Assert.Equal("直接粘贴", vm.PasteQueuePasteTooltip);
+            Assert.Equal("跳过", vm.PasteQueueSkipText);
+            Assert.Equal("退出顺序粘贴模式", vm.PasteQueueStopTooltip);
 
             Assert.Contains(nameof(QuickCaptureItemViewModel.MoveUpTooltip), qcChangedProps);
             Assert.Contains(nameof(QuickCaptureItemViewModel.MoveDownTooltip), qcChangedProps);
             Assert.Contains(nameof(QuickCaptureItemViewModel.DisplayText), qcChangedProps);
             Assert.Contains(nameof(QuickCaptureItemViewModel.UpdatedAtText), qcChangedProps);
             Assert.Contains(nameof(QuickCaptureItemViewModel.TimestampTooltipText), qcChangedProps);
-            Assert.Equal("Move up", qcItem.MoveUpTooltip);
-            Assert.Equal("Move down", qcItem.MoveDownTooltip);
-            Assert.Equal("Image", qcItem.DisplayText);
+            Assert.Equal("上移", qcItem.MoveUpTooltip);
+            Assert.Equal("下移", qcItem.MoveDownTooltip);
+            Assert.Equal("图片", qcItem.DisplayText);
 
             settings.Settings.Language = LocalizationService.LanguageGerman;
             localization.NotifyExternalLanguageChange();
-            Assert.Equal("Einfügen", vm.PasteQueuePasteText);
-            Assert.Equal("Direkt einfügen", vm.PasteQueuePasteTooltip);
-            Assert.Equal("Überspringen", vm.PasteQueueSkipText);
+            Assert.Equal("直接粘贴", vm.PasteQueuePasteText);
+            Assert.Equal("直接粘贴", vm.PasteQueuePasteTooltip);
+            Assert.Equal("跳过", vm.PasteQueueSkipText);
         }
         finally
         {

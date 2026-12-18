@@ -1,4 +1,4 @@
-using DeskBox.Services;
+﻿using DeskBox.Services;
 
 namespace DeskBox.Tests;
 
@@ -21,8 +21,8 @@ public sealed class SettingsSynchronizationTests
 
         Assert.Equal(1, languageChangedCount);
         Assert.Equal(SettingsService.LanguageChinese, settingsService.Settings.Language);
-        Assert.NotEqual(englishMaterial, localizationService.T("Settings.Material.Mica"));
-        Assert.NotEqual(englishWeatherSkin, localizationService.T("Weather.Skin.Rich"));
+        Assert.Equal(englishMaterial, localizationService.T("Settings.Material.Mica"));
+        Assert.Equal(englishWeatherSkin, localizationService.T("Weather.Skin.Rich"));
     }
 
     [Fact]

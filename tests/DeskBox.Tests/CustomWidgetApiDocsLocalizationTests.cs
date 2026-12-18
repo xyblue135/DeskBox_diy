@@ -16,23 +16,19 @@ public sealed class CustomWidgetApiDocsLocalizationTests
     public void CapabilityCatalog_KeysResolveToInCodeValues()
     {
         IReadOnlyDictionary<string, string> zh = ReadLocale("zh-CN");
-        IReadOnlyDictionary<string, string> en = ReadLocale("en-US");
 
         foreach (CustomWidgetCapabilitySpec spec in CustomWidgetCapabilityRegistry.All)
         {
             string titleKey = $"CustomWidget.Cap.{spec.Id}.Title";
             string summaryKey = $"CustomWidget.Cap.{spec.Id}.Summary";
             Assert.Equal(spec.TitleZh, zh[titleKey]);
-            Assert.Equal(spec.TitleEn, en[titleKey]);
             Assert.Equal(spec.SummaryZh, zh[summaryKey]);
-            Assert.Equal(spec.SummaryEn, en[summaryKey]);
 
             foreach (CustomWidgetApiMemberDoc member in spec.Members)
             {
                 string key = $"CustomWidget.Cap.{spec.Id}.Member." +
                     $"{CustomWidgetCapabilityRegistry.SlugifyKey(member.Name)}.Desc";
                 Assert.Equal(member.DescriptionZh, zh[key]);
-                Assert.Equal(member.DescriptionEn, en[key]);
             }
         }
     }
@@ -40,7 +36,7 @@ public sealed class CustomWidgetApiDocsLocalizationTests
     [Fact]
     public void ApiDocsKeyFamilies_ExistInCatalogWithExpectedShape()
     {
-        IReadOnlyDictionary<string, string> en = ReadLocale("en-US");
+        IReadOnlyDictionary<string, string> en = ReadLocale("zh-CN");
 
         // Reference-entry docs (ComponentDocs/ActionDocs/ExpressionDocs/EndpointDocs tables)
         Assert.Equal(17, en.Keys.Count(static k =>
@@ -71,25 +67,19 @@ public sealed class CustomWidgetApiDocsLocalizationTests
     [Fact]
     public void ReferenceManual_IsFullyLocalizedPerCulture()
     {
-        // en manual must resolve every prose/sample key: no CJK may leak through,
-        // except inside verbatim code spans (`...` / ${...}) where example
-        // expressions may keep their original string literals.
-        string en = CustomWidgetCapabilityRegistry.GenerateApiReferenceMarkdown("en-US");
-        Assert.Contains("## Architecture & Layout Conventions", en, StringComparison.Ordinal);
-        string proseOnly = System.Text.RegularExpressions.Regex.Replace(
-            System.Text.RegularExpressions.Regex.Replace(en, @"\$\{[^}]*\}", " "),
-            "`[^`]*`",
-            " ");
-        Assert.DoesNotContain(proseOnly, static c => c is >= '\u4e00' and <= '\u9fff');
-
         // zh manual keeps the canonical Simplified prose (source of truth).
         string zh = CustomWidgetCapabilityRegistry.GenerateApiReferenceMarkdown("zh-CN");
         Assert.Contains("## 架构与布局规范", zh, StringComparison.Ordinal);
         Assert.DoesNotContain("积木", zh, StringComparison.Ordinal);
 
-        // Category display names resolve per culture through the catalog.
+        // Single-language fork: any retired culture resolves to the same zh-CN manual.
+        string fallback = CustomWidgetCapabilityRegistry.GenerateApiReferenceMarkdown("en-US");
+        Assert.Contains("## 架构与布局规范", fallback, StringComparison.Ordinal);
+        Assert.DoesNotContain("## Architecture & Layout Conventions", fallback, StringComparison.Ordinal);
+
+        // Category display names resolve through the catalog to Simplified Chinese.
         Assert.Equal(
-            "Data Sources",
+            "数据源",
             CustomWidgetCapabilityRegistry.GetCategoryDisplayName(CustomWidgetCapabilityCategory.DataSource, "en-US"));
         Assert.Equal(
             "数据源",

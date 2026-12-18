@@ -360,7 +360,7 @@ public sealed class StudioImagePipelineAndCompactionTests
 
                 // Prompt includes Reference Image Translation Guide
                 Assert.NotNull(initialTurn.Content);
-                Assert.Contains("Reference Image Translation Guide", initialTurn.Content!, StringComparison.Ordinal);
+                Assert.Contains("参考图视觉转译指南", initialTurn.Content!, StringComparison.Ordinal);
                 Assert.Contains("columnSpan", initialTurn.Content!, StringComparison.Ordinal);
                 Assert.Contains("#1E1E2E", initialTurn.Content!, StringComparison.Ordinal);
                 Assert.Contains("briefUpdates", initialTurn.Content!, StringComparison.Ordinal);
@@ -420,7 +420,7 @@ public sealed class StudioImagePipelineAndCompactionTests
             ],
             maxMessages: 6,
             uiLanguage: "en-US");
-        Assert.Contains("[Attached 2 reference image(s); layout structure recorded in brief.md & manifest]", compactedEn[0].Text, StringComparison.Ordinal);
+        Assert.Contains("[附带参考图 ×2，布局结构已合入当前组件与 brief.md]", compactedEn[0].Text, StringComparison.Ordinal);
         Assert.Empty(compactedEn[0].ReferenceImages);
 
         const string manifestJson = """{"schemaVersion":1,"id":"custom.compacted","name":"Compacted","root":"main","elements":{"main":{"type":"Stack","children":["t"]},"t":{"type":"Text","text":"Hi"}}}""";

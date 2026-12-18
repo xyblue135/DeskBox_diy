@@ -1,4 +1,4 @@
-namespace DeskBox.Tests;
+﻿namespace DeskBox.Tests;
 
 /// <summary>
 /// Notice cards in the settings surfaces must be native InfoBars driven
@@ -42,11 +42,9 @@ public sealed class SettingsNoticeCardContractTests
         string search = ReadRepositoryFile(
             "src/DeskBox/Views/SettingsSections/SearchSettingsSection.xaml");
 
-        var support = Assert.Single(System.Xml.Linq.XDocument.Parse(window).Descendants().Where(element =>
-            element.Name.LocalName == "SettingsCard" && (string?)element.Attribute("Click") == "ShowStoreSupportDialogButton_Click"));
-        Assert.Equal("{Binding StoreSupportCardVisibility}", (string?)support.Attribute("Visibility"));
-        Assert.Equal("Settings.About.StoreSupportTitle",
-            (string?)support.Attribute(System.Xml.Linq.XName.Get("Localized.HeaderKey", "using:DeskBox.Services")));
+        // Fork removed the Store support card entirely.
+        Assert.DoesNotContain("ShowStoreSupportDialogButton_Click", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("StoreSupportCardVisibility", window, StringComparison.Ordinal);
         int cloudNoticeInfoBar = CountOccurrences(window,
             "svc:Localized.HeaderKey=\"Settings.CloudBackup.SyncNotice.Title\"");
         int cloudNoticeInfoTip = CountOccurrences(window,

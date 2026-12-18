@@ -1,4 +1,4 @@
-using DeskBox.Services;
+﻿using DeskBox.Services;
 
 namespace DeskBox.Tests;
 
@@ -12,8 +12,8 @@ public sealed class JumpListQuickActionsTests
             JumpListService.BuildQuickActionItems(enLoc);
 
         Assert.Equal(5, enItems.Count);
-        Assert.Equal(("New widget", JumpListService.ArgNewWidget), enItems[0]);
-        Assert.Equal(("New folder mapping", JumpListService.ArgNewFolderMapping), enItems[1]);
+        Assert.Equal(("新建格子", JumpListService.ArgNewWidget), enItems[0]);
+        Assert.Equal(("新建文件夹映射", JumpListService.ArgNewFolderMapping), enItems[1]);
         AssertStandardActionsPresent(enItems);
 
         var zhLoc = TestServices.CreateLocalizationService(SettingsService.LanguageChinese);

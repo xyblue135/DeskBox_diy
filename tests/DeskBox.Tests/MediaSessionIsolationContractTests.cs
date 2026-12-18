@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using DeskBox.Services;
 using DeskBox.Services.Media;
 
@@ -174,7 +174,7 @@ public sealed class MediaSessionIsolationContractTests
     {
         string stringsDir = TestPaths.FromRepository("src/DeskBox/Strings");
         string[] localeFiles = Directory.GetFiles(stringsDir, "*.json", SearchOption.TopDirectoryOnly);
-        Assert.Equal(14, localeFiles.Length);
+        Assert.Single(localeFiles);
 
         foreach (string file in localeFiles)
         {

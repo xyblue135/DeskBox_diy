@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using DeskBox.Models;
 using DeskBox.Services;
@@ -248,7 +248,7 @@ public sealed class CustomWidgetCapabilityAndEngineTests
             enState, new Dictionary<string, string>(), enCols, sat, cultureName: "en-US");
         Assert.Null(enSnap.NextHoliday);
         Assert.NotNull(enSnap.HeroEvent);
-        Assert.Equal("New Year's Day", enSnap.HeroEvent!.Title);
+        Assert.Equal("元旦跨年", enSnap.HeroEvent!.Title);
         Assert.Equal(CustomWidgetWorkdayPhase.AfterWork, enSnap.Workday.Phase);
         Assert.Equal(100.0, enSnap.Workday.Percent);
         Assert.StartsWith("in ", enSnap.HeroEvent.DeltaText, StringComparison.Ordinal);

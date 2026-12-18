@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Text.Json;
@@ -619,7 +619,7 @@ public sealed class CustomWidgetCapabilityEcosystemTests
 
         using JsonDocument r3 = JsonDocument.Parse(responses[2]);
         string text3 = r3.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString()!;
-        Assert.Contains("# DeskBox Custom Widget Capability & API Reference", text3, StringComparison.Ordinal);
+        Assert.Contains("# DeskBox 自定义组件与 API 参考手册", text3, StringComparison.Ordinal);
     }
 
     [Fact]

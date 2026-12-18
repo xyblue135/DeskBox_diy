@@ -1,4 +1,4 @@
-using DeskBox.Models;
+﻿using DeskBox.Models;
 using DeskBox.Services;
 using DeskBox.ViewModels;
 using Microsoft.UI.Xaml;
@@ -43,15 +43,15 @@ public sealed class TodoClipboardFormatterTests
 
         string formatted = TodoClipboardFormatter.FormatBatch([active, noDue, completed], localization);
 
-        Assert.Contains("Todo 1", formatted, StringComparison.Ordinal);
+        Assert.Contains("待办 1", formatted, StringComparison.Ordinal);
         Assert.Contains("- [ ] \U0001F534 review release notes", formatted, StringComparison.Ordinal);
-        Assert.Contains("Due:", formatted, StringComparison.Ordinal);
-        Assert.Contains("Todo 2", formatted, StringComparison.Ordinal);
+        Assert.Contains("截止:", formatted, StringComparison.Ordinal);
+        Assert.Contains("待办 2", formatted, StringComparison.Ordinal);
         Assert.Contains("- [ ] clean inbox", formatted, StringComparison.Ordinal);
-        Assert.Contains("No due date", formatted, StringComparison.Ordinal);
-        Assert.Contains("Todo 3", formatted, StringComparison.Ordinal);
+        Assert.Contains("无截止时间", formatted, StringComparison.Ordinal);
+        Assert.Contains("待办 3", formatted, StringComparison.Ordinal);
         Assert.Contains("- [x] \u2705 send build", formatted, StringComparison.Ordinal);
-        Assert.Contains("Completed:", formatted, StringComparison.Ordinal);
+        Assert.Contains("完成:", formatted, StringComparison.Ordinal);
         Assert.Contains("---", formatted, StringComparison.Ordinal);
     }
 
@@ -80,12 +80,12 @@ public sealed class TodoClipboardFormatterTests
 
         string formatted = TodoClipboardFormatter.FormatSingle(item, localization);
 
-        Assert.Contains("Content", formatted, StringComparison.Ordinal);
+        Assert.Contains("内容", formatted, StringComparison.Ordinal);
         Assert.Contains("review contract", formatted, StringComparison.Ordinal);
-        Assert.Contains("Attachments (2)", formatted, StringComparison.Ordinal);
+        Assert.Contains("附件(2)", formatted, StringComparison.Ordinal);
         Assert.Contains("- contract.pdf", formatted, StringComparison.Ordinal);
-        Assert.Contains(@"Path: C:\docs\contract.pdf", formatted, StringComparison.Ordinal);
-        Assert.Contains(@"Path: D:\images\markup.png", formatted, StringComparison.Ordinal);
+        Assert.Contains(@"路径: C:\docs\contract.pdf", formatted, StringComparison.Ordinal);
+        Assert.Contains(@"路径: D:\images\markup.png", formatted, StringComparison.Ordinal);
     }
 
     [Fact]

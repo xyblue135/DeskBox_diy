@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -464,8 +464,8 @@ public sealed class CustomWidgetCatalogSyncAndSandboxTests
         Assert.Equal("deskbox.focus-pro", forkEnManifest!.ForkedFromId);
         Assert.Equal("2.3.0", forkEnManifest.ForkedFromVersion);
         Assert.False(string.IsNullOrWhiteSpace(forkEnManifest.CreatedAtUtc));
-        Assert.Equal("Focus Pro (Remix)", forkEnManifest.Name);
-        Assert.Equal("Focus Pro (Remix)", forkEnManifest.Capsule?.Title);
+        Assert.Equal("Focus Pro (二创)", forkEnManifest.Name);
+        Assert.Equal("Focus Pro (二创)", forkEnManifest.Capsule?.Title);
 
         // [P2-1] Re-forking in zh-CN replaces "(Remix)" cleanly instead of stacking "Focus Pro (Remix) (二创)"
         CustomWidgetForkBundleResult reforkZh = CustomWidgetOnboardingHelper.CreateForkBundle(

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -331,11 +331,11 @@ public sealed class CustomWidgetDevToolboxTests
     }
 
     [Fact]
-    public void KindLabel_ResolvesNewKindsBilingually()
+    public void KindLabel_ResolvesNewKindsInSimplifiedChinese()
     {
         var snap = CustomWidgetClipboardSnapshot.CreateFromText(BuildJwt("{\"exp\":9999999999}"));
         Assert.Equal("JWT 令牌", snap.ResolveToken("kindLabel", "zh-CN"));
-        Assert.Equal("JWT Token", snap.ResolveToken("kindLabel", "en-US"));
+        Assert.Equal("JWT 令牌", snap.ResolveToken("kindLabel", "en-US"));
         Assert.Equal("Unicode 转义", CustomWidgetClipboardSnapshot.CreateFromText("\\u4e2d")
             .ResolveToken("kindLabel", "zh-CN"));
     }
@@ -882,13 +882,9 @@ public sealed class CustomWidgetDevToolboxTests
     }
 
     [Fact]
-    public void HostStrings_CarryDevToolboxAndNewCapabilityKeysInAllLocales()
+    public void HostStrings_CarryDevToolboxAndNewCapabilityKeysInSimplifiedChinese()
     {
-        string[] locales =
-        [
-            "ar-SA", "bn-BD", "de-DE", "en-US", "es-ES", "fr-FR", "hi-IN",
-            "ja-JP", "ko-KR", "pt-BR", "ru-RU", "tr-TR", "zh-CN", "zh-TW"
-        ];
+        string[] locales = ["zh-CN"];
         string[] requiredKeys =
         [
             "CustomWidget.Template.DevToolbox.Name",

@@ -790,7 +790,7 @@ public sealed class AotCurrentStateInvariantsTests
         Assert.Contains("EverythingSdk\\.dll", retail, StringComparison.Ordinal);
         Assert.Contains("H\\.NotifyIcon", retail, StringComparison.Ordinal);
         Assert.Contains("Strings\\zh-CN.json", retail, StringComparison.Ordinal);
-        Assert.Contains("Strings\\en-US.json", retail, StringComparison.Ordinal);
+        Assert.DoesNotContain("Strings\\en-US.json", retail, StringComparison.Ordinal);
         Assert.Contains("'(^|/)EverythingSdk\\.dll$'", stage7c1, StringComparison.Ordinal);
         Assert.Contains("'(^|/)H\\.NotifyIcon(?:\\.WinUI)?\\.dll$'", stage7c1, StringComparison.Ordinal);
         Assert.Contains("\"Strings/zh-CN.json\"", stage7c1, StringComparison.Ordinal);

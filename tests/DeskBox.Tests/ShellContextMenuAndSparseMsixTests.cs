@@ -608,7 +608,8 @@ public sealed class ShellContextMenuAndSparseMsixTests : IDisposable
             isPackaged: true,
             packageFullName: "D1FC332A.DeskBoxWidgets_1.6.3.0_x64__k9x1234567890");
         Assert.True(storeIdentityService.IsStorePackageIdentity);
-        Assert.IsType<StoreAppUpdateService>(AppUpdateServiceFactory.Create(storeIdentityService));
+        // Fork lock: every channel funnels through the fork's GitHub-bound AppUpdateService.
+        Assert.IsType<AppUpdateService>(AppUpdateServiceFactory.Create(storeIdentityService));
         Assert.IsType<StoreStartupService>(StartupServiceFactory.Create(storeIdentityService));
 
         // ChannelCoexistenceService and DeskBox.Uninstall.iss only treat D1FC332A.DeskBoxWidgets as Store.
@@ -660,7 +661,7 @@ public sealed class ShellContextMenuAndSparseMsixTests : IDisposable
         Assert.DoesNotContain(ShellContextMenuConstants.StoreItemMenuClsid, sparseTemplate, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(ShellContextMenuConstants.StoreBackgroundMenuClsid, sparseTemplate, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Name=\"TianyuZhu.DeskBox.Shell\"", sparseTemplate, StringComparison.Ordinal);
-        Assert.Contains("Publisher=\"CN=Tianyu Zhu, O=Tianyu Zhu, L=Wuhan, S=Hubei, C=CN\"", sparseTemplate, StringComparison.Ordinal);
+        Assert.Contains("Publisher=\"__PUBLISHER__\"", sparseTemplate, StringComparison.Ordinal);
         Assert.Contains("<uap10:AllowExternalContent>true</uap10:AllowExternalContent>", sparseTemplate, StringComparison.Ordinal);
         Assert.Contains("Executable=\"DeskBox.ThumbnailProxy.exe\"", sparseTemplate, StringComparison.Ordinal);
         Assert.Contains("AppListEntry=\"none\"", sparseTemplate, StringComparison.Ordinal);

@@ -1,4 +1,4 @@
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using DeskBox.Controls.WidgetContents;
 using DeskBox.Models;
 using DeskBox.Services;
@@ -303,7 +303,7 @@ public sealed class CustomWidgetTypographyAndAutoSizeTests
             vm.SetAutoSizeHeightPaused(true, persist: false);
             Assert.True(vm.IsAutoSizeHeightPaused);
             Assert.Equal("恢复内容自适应高度", CustomWidgetContextMenuBuilder.ResolveFitHeightToContentMenuText("zh-CN", isPaused: true));
-            Assert.Equal("Resume Auto-Fit Height", CustomWidgetContextMenuBuilder.ResolveFitHeightToContentMenuText("en-US", isPaused: true));
+            Assert.Equal("恢复内容自适应高度", CustomWidgetContextMenuBuilder.ResolveFitHeightToContentMenuText("en-US", isPaused: true));
 
             // Executing script handler expandAndFit dispatches window.resize with width=380, fit=height, and clears pause!
             await vm.ExecuteActionsAsync([new CustomWidgetActionSpec("script.run", Fn: "expandAndFit")]);

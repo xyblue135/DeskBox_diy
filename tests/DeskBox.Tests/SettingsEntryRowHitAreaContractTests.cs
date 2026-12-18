@@ -1,4 +1,4 @@
-using System.Xml.Linq;
+﻿using System.Xml.Linq;
 
 namespace DeskBox.Tests;
 
@@ -15,7 +15,7 @@ namespace DeskBox.Tests;
 public sealed class SettingsEntryRowHitAreaContractTests
 {
     [Theory]
-    [InlineData("src/DeskBox/Views/SettingsWindow.xaml", 8)]
+    [InlineData("src/DeskBox/Views/SettingsWindow.xaml", 5)]
     [InlineData("src/DeskBox/Views/SettingsSections/AppearanceSettingsSection.xaml", 0)]
     [InlineData("src/DeskBox/Views/SettingsSections/CapsuleModeSettingsSection.xaml", 0)]
     [InlineData("src/DeskBox/Views/SettingsSections/FileWidgetSettingsSection.xaml", 3)]

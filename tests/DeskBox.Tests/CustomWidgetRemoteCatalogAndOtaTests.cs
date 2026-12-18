@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -253,26 +253,28 @@ public sealed class CustomWidgetRemoteCatalogAndOtaTests
             Assert.Contains("ctx.env.todo", todoBundle!.LogicJs, StringComparison.Ordinal);
             Assert.Equal("Todo Radar", todoBundle.Locales!.Locales["en-US"]["meta.name"]);
 
-            // Verify 13-locale metadata lookup across CJK, RTL, and fallback cultures
+            // Chinese-only host: live language switches stay on zh-CN regardless of retired locale requests
             string settingsDir = Path.Combine(tempRoot, "settings");
             Directory.CreateDirectory(settingsDir);
             var settingsSvc = new SettingsService(settingsDir);
             var loc = new LocalizationService(settingsSvc);
 
             loc.SetLanguage("ja-JP");
-            Assert.Equal("ミュージックパルス", musicEntry.ResolveDisplayName(loc));
-            Assert.Equal("システムの再生状態を同期", musicEntry.ResolveDescription(loc));
-            Assert.Equal("メディア連携", musicEntry.ResolveFeatureTag(loc));
+            Assert.Equal("zh-CN", loc.CurrentCultureName);
+            Assert.Equal("灵动音律", musicEntry.ResolveDisplayName(loc));
+            Assert.Equal("实时同步系统播放状态", musicEntry.ResolveDescription(loc));
+            Assert.Equal("音频联动", musicEntry.ResolveFeatureTag(loc));
 
             loc.SetLanguage("ar-SA");
-            Assert.Equal("نبض الموسيقى", musicEntry.ResolveDisplayName(loc));
-            Assert.Equal("مزامنة الصوت", musicEntry.ResolveFeatureTag(loc));
+            Assert.Equal("zh-CN", loc.CurrentCultureName);
+            Assert.Equal("灵动音律", musicEntry.ResolveDisplayName(loc));
+            Assert.Equal("音频联动", musicEntry.ResolveFeatureTag(loc));
 
             loc.SetLanguage("zh-TW");
-            Assert.Equal("靈動音律", musicEntry.ResolveDisplayName(loc));
+            Assert.Equal("灵动音律", musicEntry.ResolveDisplayName(loc));
 
             loc.SetLanguage("de-DE");
-            Assert.Equal("Music Pulse", musicEntry.ResolveDisplayName(loc));
+            Assert.Equal("灵动音律", musicEntry.ResolveDisplayName(loc));
 
             // Verify cold-start offline reload from persisted disk bundle cache
             var offlineHandler = new RoutingMockHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
@@ -519,7 +521,7 @@ public sealed class CustomWidgetRemoteCatalogAndOtaTests
 
         CustomWidgetManifest hydratedFork = parsedFork.Manifest.WithLocales(forked.Locales);
         Assert.EndsWith("(二创)", hydratedFork.ResolveLocalizedName("zh-CN"), StringComparison.Ordinal);
-        Assert.EndsWith("(派生)", hydratedFork.ResolveLocalizedName("ja-JP"), StringComparison.Ordinal);
+        Assert.EndsWith("(二创)", hydratedFork.ResolveLocalizedName("ja-JP"), StringComparison.Ordinal);
 
         // Also verify swapping in custom onInit logic.js preserves arbitrary script overrides + 13 locales on templates without script.run handlers
         CustomWidgetTemplateBundle aiBundle = CustomWidgetTemplates.GetTemplateBundle(CustomWidgetTemplates.AiPulseTemplateId);
@@ -573,7 +575,7 @@ public sealed class CustomWidgetRemoteCatalogAndOtaTests
         CustomWidgetManifest parsedBoundFork = CustomWidgetManifestParser.Parse(boundFork.ManifestJson).Manifest!;
         Assert.Equal("${$i18n.meta.name}", parsedBoundFork.Name);
         Assert.Equal("绑定标题 (二创)", parsedBoundFork.WithLocales(boundFork.Locales!).ResolveLocalizedName("zh-CN"));
-        Assert.Equal("Bound Title (Remix)", parsedBoundFork.WithLocales(boundFork.Locales!).ResolveLocalizedName("en-US"));
+        Assert.Equal("绑定标题 (二创)", parsedBoundFork.WithLocales(boundFork.Locales!).ResolveLocalizedName("en-US"));
 
         // Two consecutive forks from the same source must never collide in ID
         CustomWidgetForkBundleResult secondFork = CustomWidgetOnboardingHelper.CreateForkBundle(

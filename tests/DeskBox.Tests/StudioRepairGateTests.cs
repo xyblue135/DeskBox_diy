@@ -412,7 +412,7 @@ public sealed class StudioRepairGateTests
 
         // Verify Round 3 received concrete regression rollback details referencing detached IDs and lost state key.
         string round3Request = capturedBodies[2];
-        Assert.Contains("Your last edit regressed", round3Request, StringComparison.Ordinal);
+        Assert.Contains("你上一次的修改导致退步", round3Request, StringComparison.Ordinal);
         Assert.Contains("logo", round3Request, StringComparison.Ordinal);
         Assert.Contains("title_text", round3Request, StringComparison.Ordinal);
         Assert.Contains("searchQuery", round3Request, StringComparison.Ordinal);
@@ -1098,8 +1098,8 @@ public sealed class StudioRepairGateTests
 
         Assert.True(result.Success, result.ErrorMessage);
         Assert.Equal(2, capturedBodies.Count);
-        Assert.Contains("Size growth reverted", capturedBodies[1], StringComparison.Ordinal);
-        Assert.Contains("fix the layout instead", capturedBodies[1], StringComparison.Ordinal);
+        Assert.Contains("尺寸放大已被撤销", capturedBodies[1], StringComparison.Ordinal);
+        Assert.Contains("改为修布局", capturedBodies[1], StringComparison.Ordinal);
 
         Assert.NotNull(result.ParseResult?.Manifest);
         Assert.Equal(340, result.ParseResult!.Manifest!.DefaultSize.Width);
@@ -1225,7 +1225,7 @@ public sealed class StudioRepairGateTests
 
         Assert.True(turnResult.Success, turnResult.ErrorMessage);
         Assert.NotNull(wireBody);
-        Assert.Contains("Slim Repair Mode", wireBody!, StringComparison.Ordinal);
+        Assert.Contains("一键修复精简模式", wireBody!, StringComparison.Ordinal);
         Assert.DoesNotContain("Historical user turn 1", wireBody!, StringComparison.Ordinal);
     }
 

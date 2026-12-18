@@ -1,4 +1,4 @@
-using DeskBox.Services;
+﻿using DeskBox.Services;
 
 namespace DeskBox.Tests;
 
@@ -214,7 +214,7 @@ public sealed class RenameExtensionChangeTests
         string root = FindRepositoryRoot();
         string stringsDir = Path.Combine(root, "src/DeskBox/Strings");
         string[] languageFiles = Directory.GetFiles(stringsDir, "*.json");
-        Assert.True(languageFiles.Length >= 12);
+        Assert.True(languageFiles.Length == 1);
         foreach (string languageFile in languageFiles)
         {
             string content = File.ReadAllText(languageFile);

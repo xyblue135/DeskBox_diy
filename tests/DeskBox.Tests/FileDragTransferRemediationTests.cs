@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+﻿using System.Buffers.Binary;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Text;
@@ -1038,7 +1038,7 @@ public sealed class FileDragTransferRemediationTests
     {
         string stringsDir = TestPaths.FromRepository("src/DeskBox/Strings");
         string[] localeFiles = Directory.GetFiles(stringsDir, "*.json");
-        Assert.Equal(14, localeFiles.Length);
+        Assert.Single(localeFiles);
 
         // MessageMaxLines=3 capacity, minus a safety margin. Scripts with
         // wider average glyphs get tighter caps; the default covers the rest.

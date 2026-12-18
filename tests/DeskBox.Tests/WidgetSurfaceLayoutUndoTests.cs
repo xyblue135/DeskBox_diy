@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using DeskBox.Models;
 using DeskBox.Services;
 using DeskBox.ViewModels;
@@ -225,7 +225,7 @@ public sealed class WidgetSurfaceLayoutUndoTests : IDisposable
     {
         string stringsDir = TestPaths.FromRepository("src/DeskBox/Strings");
         string[] localeFiles = Directory.GetFiles(stringsDir, "*.json");
-        Assert.Equal(14, localeFiles.Length);
+        Assert.Single(localeFiles);
 
         string[] requiredKeys =
         [

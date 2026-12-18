@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO.Pipes;
 using System.Net.Http;
 using System.Net.Sockets;
@@ -361,20 +361,17 @@ public sealed class CrossPlatformAndLocaleCompatibilityTests
     [Fact]
     public void LocalizationAndUpdateErrors_ResolveAll13ApiLanguageCodesNetworkErrorsAndLocaleStringCleanliness()
     {
-        Assert.Equal("zh", LocalizationService.ResolveApiLanguageCode("zh-CN"));
-        Assert.Equal("zh", LocalizationService.ResolveApiLanguageCode("zh-TW"));
-        Assert.Equal("ja", LocalizationService.ResolveApiLanguageCode("ja-JP"));
-        Assert.Equal("de", LocalizationService.ResolveApiLanguageCode("de-DE"));
-        Assert.Equal("pt", LocalizationService.ResolveApiLanguageCode("pt-BR"));
-        Assert.Equal("hi", LocalizationService.ResolveApiLanguageCode("hi-IN"));
-        Assert.Equal("es", LocalizationService.ResolveApiLanguageCode("es-ES"));
-        Assert.Equal("fr", LocalizationService.ResolveApiLanguageCode("fr-FR"));
-        Assert.Equal("ar", LocalizationService.ResolveApiLanguageCode("ar-SA"));
-        Assert.Equal("bn", LocalizationService.ResolveApiLanguageCode("bn-BD"));
-        Assert.Equal("ru", LocalizationService.ResolveApiLanguageCode("ru-RU"));
-        Assert.Equal("ko", LocalizationService.ResolveApiLanguageCode("ko-KR"));
-        Assert.Equal("tr", LocalizationService.ResolveApiLanguageCode("tr-TR"));
-        Assert.Equal("en", LocalizationService.ResolveApiLanguageCode("en-US"));
+        // Chinese-only build: every retired locale collapses to the zh API code.
+        foreach (string retired in new[]
+        {
+            "zh-CN", "zh-TW", "ja-JP", "de-DE", "pt-BR", "hi-IN", "es-ES",
+            "fr-FR", "ar-SA", "bn-BD", "ru-RU", "ko-KR", "tr-TR", "en-US"
+        })
+        {
+            Assert.True(
+                LocalizationService.ResolveApiLanguageCode(retired) == "zh",
+                $"Expected zh API language code for {retired}.");
+        }
 
         var localizedSocketError = new HttpRequestException(
             "そのホスト名は見つかりません。",
@@ -383,21 +380,18 @@ public sealed class CrossPlatformAndLocaleCompatibilityTests
         Assert.StartsWith("NETWORK_UNAVAILABLE:", formattedError, StringComparison.Ordinal);
 
         string stringsDir = TestPaths.FromRepository("src/DeskBox/Strings");
-        using var enDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(stringsDir, "en-US.json"), Encoding.UTF8));
-        HashSet<string> enKeys = enDoc.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        using var zhDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(stringsDir, "zh-CN.json"), Encoding.UTF8));
+        HashSet<string> zhKeys = zhDoc.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        Assert.NotEmpty(zhKeys);
 
-        string zhTwRaw = File.ReadAllText(Path.Combine(stringsDir, "zh-TW.json"), Encoding.UTF8);
-        Assert.DoesNotContain("滑鼠滑鼠", zhTwRaw, StringComparison.Ordinal);
-        Assert.DoesNotContain("系統系統", zhTwRaw, StringComparison.Ordinal);
-        Assert.DoesNotContain("自身的資料資料夾", zhTwRaw, StringComparison.Ordinal);
-
-            foreach (string code in LocalizationService.SupportedLanguageCodes)
+        Assert.Equal(["zh-CN"], LocalizationService.SupportedLanguageCodes);
+        foreach (string code in LocalizationService.SupportedLanguageCodes)
         {
             string localePath = Path.Combine(stringsDir, $"{code}.json");
             Assert.True(File.Exists(localePath), $"Missing locale file: {localePath}");
             using var doc = JsonDocument.Parse(File.ReadAllText(localePath, Encoding.UTF8));
             HashSet<string> keys = doc.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
-            Assert.True(enKeys.SetEquals(keys), $"Key parity mismatch in {code}.json");
+            Assert.True(zhKeys.SetEquals(keys), $"Key parity mismatch in {code}.json");
         }
     }
 
@@ -481,13 +475,16 @@ public sealed class CrossPlatformAndLocaleCompatibilityTests
             CultureInfo.CurrentCulture = trTr;
             CultureInfo.CurrentUICulture = trTr;
 
+            // The UI stays Simplified Chinese even when a retired Turkish setting
+            // or a Turkish OS culture is present; Turkish casing rules still apply
+            // to text transforms and city search below.
             var localization = TestServices.CreateLocalizationService(SettingsService.LanguageTurkish);
-            Assert.Equal(SettingsService.LanguageTurkish, LocalizationService.NormalizeCultureCode(trTr.Name));
-            Assert.Equal(SettingsService.LanguageTurkish, LocalizationService.NormalizeCultureCode("tr"));
-            Assert.Equal(SettingsService.LanguageTurkish, localization.CurrentCultureName);
-            Assert.Equal("tr", localization.ApiLanguageCode);
-            Assert.Equal("Türkçe", localization.GetLanguageDisplayName(SettingsService.LanguageTurkish));
-            Assert.Equal("Çıkış", localization.T("Tray.Exit"));
+            Assert.Equal(SettingsService.LanguageChinese, LocalizationService.NormalizeCultureCode(trTr.Name));
+            Assert.Equal(SettingsService.LanguageChinese, LocalizationService.NormalizeCultureCode("tr"));
+            Assert.Equal(SettingsService.LanguageChinese, localization.CurrentCultureName);
+            Assert.Equal("zh", localization.ApiLanguageCode);
+            Assert.Equal("简体中文", localization.GetLanguageDisplayName(SettingsService.LanguageTurkish));
+            Assert.Equal("退出", localization.T("Tray.Exit"));
 
             CustomWidgetTransformResult upperResult = CustomWidgetUtilityEngine.ExecuteTextTransform("iI", "upper", cultureName: "tr-TR");
             Assert.True(upperResult.Succeeded);

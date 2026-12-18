@@ -1542,8 +1542,8 @@ public sealed partial class StudioWorkspaceEngineAndStreamingTests
                 .Where(s => s.State == StudioStreamStepState.Warning && s.Id.Contains("write_bundle", StringComparison.Ordinal))
                 .ToList();
             StudioStreamStepItem foldedWarning = Assert.Single(wbWarningsA);
-            Assert.Contains("(retry #2)", foldedWarning.Label, StringComparison.Ordinal);
-            Assert.Contains("Output hit single-call limit", foldedWarning.Label, StringComparison.Ordinal);
+            Assert.Contains("（第 2 次重试）", foldedWarning.Label, StringComparison.Ordinal);
+            Assert.Contains("输出达到单次上限", foldedWarning.Label, StringComparison.Ordinal);
             Assert.Contains(resA.ExecutionSteps!, s => s.State == StudioStreamStepState.Completed && s.Id.Contains("patch_script", StringComparison.Ordinal));
             Assert.Contains(resA.ExecutionSteps!, s => s.State == StudioStreamStepState.Completed && s.Id == "validate");
 

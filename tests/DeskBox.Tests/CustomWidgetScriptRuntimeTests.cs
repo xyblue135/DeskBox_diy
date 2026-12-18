@@ -1,4 +1,4 @@
-using DeskBox.Models;
+﻿using DeskBox.Models;
 using DeskBox.Services;
 using DeskBox.ViewModels;
 using Xunit;
@@ -244,12 +244,13 @@ public sealed class CustomWidgetScriptRuntimeTests
             Assert.Equal("已喝 4 杯", vm.CapsuleSummary);
             Assert.Equal("今日饮水", CustomWidgetExpressionEvaluator.Interpolate("${$i18n.header}", vm.CreateEvaluationContext()));
 
-            // Switch language to English -> sidecar i18n + logic.js ctx.t(...) update immediately
+            // Retired language switches keep the Chinese-only host on Simplified Chinese
             localizationService.SetLanguage(SettingsService.LanguageEnglish);
+            Assert.Equal("zh-CN", localizationService.CurrentCultureName);
 
-            Assert.Equal("Hydration Buddy", vm.CapsuleTitle);
-            Assert.Equal("4 cups logged", vm.CapsuleSummary);
-            Assert.Equal("Today's Water", CustomWidgetExpressionEvaluator.Interpolate("${$i18n.header}", vm.CreateEvaluationContext()));
+            Assert.Equal("喝水助手", vm.CapsuleTitle);
+            Assert.Equal("已喝 4 杯", vm.CapsuleSummary);
+            Assert.Equal("今日饮水", CustomWidgetExpressionEvaluator.Interpolate("${$i18n.header}", vm.CreateEvaluationContext()));
         }
         finally
         {

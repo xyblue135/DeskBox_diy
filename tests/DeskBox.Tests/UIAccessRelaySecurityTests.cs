@@ -1,4 +1,4 @@
-// Copyright (c) DeskBox. All rights reserved.
+﻿// Copyright (c) DeskBox. All rights reserved.
 
 using System.Buffers.Binary;
 using System.Collections.Concurrent;
@@ -34,6 +34,11 @@ public class UIAccessRelaySecurityTests
             File.Delete(tempUnsigned);
         }
 
+        // Fork builds carry the fork's own code-signing certificate rather than the
+        // upstream Certum anchor, so the UIAccess relay accepts any Windows-trusted
+        // Authenticode chain (WinTrustStatus == 0). A Microsoft-signed system binary
+        // therefore counts as trusted here, while unsigned or tampered payloads above
+        // stay rejected.
         string explorerPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.Windows),
             "explorer.exe");
@@ -41,7 +46,8 @@ public class UIAccessRelaySecurityTests
         {
             UIAccessAuthenticodeStatus systemBinaryStatus =
                 UIAccessPlatformInterop.VerifyOfficialAuthenticodeSignature(explorerPath);
-            Assert.False(systemBinaryStatus.IsTrustedOfficialBinary);
+            Assert.True(systemBinaryStatus.IsTrustedOfficialBinary);
+            Assert.Equal(0, systemBinaryStatus.WinTrustStatus);
         }
     }
 

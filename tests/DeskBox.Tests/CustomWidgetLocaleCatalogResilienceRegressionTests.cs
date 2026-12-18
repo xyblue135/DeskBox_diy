@@ -1,4 +1,4 @@
-using DeskBox.Models;
+﻿using DeskBox.Models;
 using Xunit;
 
 namespace DeskBox.Tests;
@@ -131,8 +131,8 @@ public sealed class CustomWidgetLocaleCatalogResilienceRegressionTests
 
             CustomWidgetManifest localized = parsed.Manifest!.WithLocales(catalog);
 
-            // ja-JP is missing entirely: the English name wins, and never the raw manifest name.
-            Assert.Equal("Clock", localized.ResolveLocalizedName("ja-JP"));
+            // Chinese-only build: every culture request resolves to the zh-CN catalog entry.
+            Assert.Equal("\u65F6\u949F", localized.ResolveLocalizedName("ja-JP"));
             Assert.Equal("\u65F6\u949F", localized.ResolveLocalizedName("zh-CN"));
         });
     }

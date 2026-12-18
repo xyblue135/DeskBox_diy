@@ -13,15 +13,15 @@ public sealed class JsonSerializationBaselineContractTests : IDisposable
         Guid.NewGuid().ToString("N"));
 
     [Fact]
-    public void ProductionInventory_IsFrozenAtFiftyFilesAndOneHundredFiftySixCalls()
+    public void ProductionInventory_IsFrozenAtFiftyOneFilesAndOneHundredFiftyNineCalls()
     {
         var expected = new Dictionary<string, int>(StringComparer.Ordinal)
         {
             ["src/DeskBox/App.PgoSeed.cs"] = 2,
             ["src/DeskBox/Platform/StoreProfileUpgrade.cs"] = 1,
-            // 3: update-check manifest, GitHub release fallback, and the
+            // 4: update-check manifest, two GitHub release fallback sites, and the
             // display-only content-manifest fetch (release-notes window).
-            ["src/DeskBox/Services/AppUpdateService.cs"] = 3,
+            ["src/DeskBox/Services/AppUpdateService.cs"] = 4,
             ["src/DeskBox/Services/CitySearchService.cs"] = 1,
             ["src/DeskBox/Services/ClipboardStore.cs"] = 2,
             ["src/DeskBox/Services/CustomWidgets/CustomWidgetDataStore.cs"] = 3,
@@ -66,6 +66,8 @@ public sealed class JsonSerializationBaselineContractTests : IDisposable
             // current layout (batches 3d/R2) + boot-adoption deserialize +
             // snapshot serialize (batch R8 settings.snapshot).
             ["src/DeskBox/Services/SettingsService.cs"] = 10,
+            // Low-key presentation flags persisted in WidgetConfig.Metadata (read + write).
+            ["src/DeskBox/Services/Settings/WidgetDeemphasizeSettings.cs"] = 2,
             ["src/DeskBox/Services/ShellIntegration/ShellContextMenuCommandServer.cs"] = 1,
             ["src/DeskBox/Services/ShellIntegration/ShellContextMenuStateWriter.cs"] = 1,
             // The login attempt journal has one source-generated read/write pair.
@@ -105,8 +107,8 @@ public sealed class JsonSerializationBaselineContractTests : IDisposable
             Assert.Equal(expectedCount, actual[path]);
         }
 
-        Assert.Equal(50, actual.Count);
-        Assert.Equal(156, actual.Values.Sum());
+        Assert.Equal(51, actual.Count);
+        Assert.Equal(159, actual.Values.Sum());
 
         string[] expectedContextOwners =
         [
@@ -215,7 +217,6 @@ public sealed class JsonSerializationBaselineContractTests : IDisposable
 
         string[] expectedTypeInfoReferences =
         [
-            "AppUpdateJsonContext.Default.GitHubRelease",
             "WeatherJsonContext.Default.PredefinedCityList",
             "WeatherJsonContext.Default.GeocodingResult",
             "WeatherJsonContext.Default.OpenMeteoWeather",
@@ -237,6 +238,12 @@ public sealed class JsonSerializationBaselineContractTests : IDisposable
             Assert.Single(
                 Regex.Matches(allPhaseOneSources, Regex.Escape(reference)).Cast<Match>());
         }
+
+        // GitHub release metadata deserializes in two fallback paths (asset
+        // resolution and the release-notes fallback).
+        Assert.Equal(
+            2,
+            Regex.Matches(allPhaseOneSources, Regex.Escape("AppUpdateJsonContext.Default.GitHubRelease")).Count);
 
         // The update manifest deserializes twice: once for the installer
         // check and once for the display-only content fetch.

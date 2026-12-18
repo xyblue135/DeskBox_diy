@@ -1,4 +1,4 @@
-using DeskBox.Controls.WidgetContents;
+﻿using DeskBox.Controls.WidgetContents;
 using DeskBox.Models;
 using DeskBox.Services;
 using DeskBox.ViewModels;
@@ -223,7 +223,7 @@ public sealed class TodoAgendaAndCollapsibleCalendarTests
             var localization = new LocalizationService(settingsService);
             localization.SetLanguage("fr-FR");
 
-            // 1. fr-FR preview seeds 3 French sample tasks and respects canonical locale structure.
+            // 1. Preview seeds 3 Chinese sample tasks from the zh-CN catalog even if a retired culture is requested.
             CustomWidgetTemplateBundle frBundle =
                 CustomWidgetTemplates.GetTemplateBundle(CustomWidgetTemplates.TodoAgendaTemplateId, "fr-FR");
             var frStore = new CustomWidgetDataStore("todo-agenda-fr-preview", Path.Combine(tempDir, "fr-widgets"));
@@ -239,7 +239,7 @@ public sealed class TodoAgendaAndCollapsibleCalendarTests
             {
                 await frVm.InitializeAsync();
                 Assert.Equal(3, frVm.Collections["tasks"].Count);
-                Assert.Equal(frBundle.Locales!.Locales["fr-FR"]["seedTask1"], frVm.Collections["tasks"][0].Fields["title"]);
+                Assert.Equal(frBundle.Locales!.Locales["zh-CN"]["seedTask1"], frVm.Collections["tasks"][0].Fields["title"]);
             }
 
             // 2. zh-CN preview runtime tests NLP draft parsing, token clearing, submit, filtering, focus & capsule primary action.

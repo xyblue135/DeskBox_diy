@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -270,7 +270,7 @@ public sealed class CustomWidgetCompatibilityPromptAndLocaleTests
     }
 
     [Fact]
-    public async Task OfficialTemplates_FollowHostLocaleWithoutChineseLeaksOrEnglishSampleShadowing()
+    public async Task OfficialTemplates_FollowChineseOnlyDefaultsWithoutForeignLocaleLeaks()
     {
         string tempDir = Path.Combine(Path.GetTempPath(), $"deskbox-tpl-i18n-{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempDir);
@@ -279,38 +279,39 @@ public sealed class CustomWidgetCompatibilityPromptAndLocaleTests
             var settingsService = new SettingsService(Path.Combine(tempDir, "settings.json"));
             settingsService.Settings.Language = "fr-FR";
             var localization = new LocalizationService(settingsService);
+            Assert.Equal("zh-CN", localization.CurrentCultureName);
 
-            // 1. news-rss on non-Chinese host defaults to Hacker News and uses localized SSPai/ITHome titles
-            CustomWidgetTemplateBundle rssLocalizedBundle = CustomWidgetTemplates.GetTemplateBundle(CustomWidgetTemplates.NewsRssStarterId, "fr-FR");
-            Assert.Contains("\"activeChannelKey\": \"hn\"", rssLocalizedBundle.ManifestJson, StringComparison.Ordinal);
+            // 1. news-rss on the Chinese-only host uses the zh-CN channel set and titles
+            CustomWidgetTemplateBundle rssLocalizedBundle = CustomWidgetTemplates.GetTemplateBundle(CustomWidgetTemplates.NewsRssStarterId, "zh-CN");
+            Assert.Contains("\"activeChannelKey\": \"auto\"", rssLocalizedBundle.ManifestJson, StringComparison.Ordinal);
 
             CustomWidgetTemplateBundle rssRawBundle = CustomWidgetTemplates.GetTemplateBundle(CustomWidgetTemplates.NewsRssStarterId, "zh-CN");
-            var rssStore = new CustomWidgetDataStore("rss-fr-test", Path.Combine(tempDir, "rss"));
+            var rssStore = new CustomWidgetDataStore("rss-zh-test", Path.Combine(tempDir, "rss"));
             await rssStore.WriteWorkspaceBundleAsync(rssRawBundle.ManifestJson, rssRawBundle.LogicJs, locales: rssRawBundle.Locales);
             using var rssVm = new CustomWidgetViewModel(
-                new WidgetConfig { Id = "rss-fr-test", Name = "RSS", WidgetKind = WidgetKind.Custom },
+                new WidgetConfig { Id = "rss-zh-test", Name = "RSS", WidgetKind = WidgetKind.Custom },
                 localization,
                 store: rssStore,
                 isPreviewOnly: false);
             await rssVm.InitializeAsync();
-            Assert.Equal("hn", rssVm.State["activeChannelKey"]);
-            Assert.Equal("Hacker News", rssVm.Computed["channelTitle"].GetString());
+            Assert.Equal("news", rssVm.State["activeChannelKey"]);
+            Assert.Equal("中国新闻网 · 即时要闻", rssVm.Computed["channelTitle"].GetString());
 
-            // 2. todo-agenda seeds French tasks in preview instead of hardcoded English sampleData
-            CustomWidgetTemplateBundle todoBundle = CustomWidgetTemplates.GetTemplateBundle(CustomWidgetTemplates.TodoAgendaTemplateId, "fr-FR");
-            var todoStore = new CustomWidgetDataStore("todo-fr-test", Path.Combine(tempDir, "todo"));
+            // 2. todo-agenda seeds Simplified Chinese tasks in preview instead of a foreign locale sampleData
+            CustomWidgetTemplateBundle todoBundle = CustomWidgetTemplates.GetTemplateBundle(CustomWidgetTemplates.TodoAgendaTemplateId, "zh-CN");
+            var todoStore = new CustomWidgetDataStore("todo-zh-test", Path.Combine(tempDir, "todo"));
             using var todoVm = new CustomWidgetViewModel(
-                new WidgetConfig { Id = "todo-fr-test", Name = "Todo", WidgetKind = WidgetKind.Custom },
+                new WidgetConfig { Id = "todo-zh-test", Name = "Todo", WidgetKind = WidgetKind.Custom },
                 localization,
                 store: todoStore,
                 isPreviewOnly: true,
                 settingsService: settingsService);
             todoVm.ApplyPreviewBundle(todoBundle.ManifestJson, todoBundle.LogicJs, todoBundle.Locales, preserveRuntimeData: false);
             Assert.Equal(3, todoVm.Collections["tasks"].Count);
-            string expectedFrTask1 = todoBundle.Locales!.Locales["fr-FR"]["seedTask1"];
-            Assert.Equal(expectedFrTask1, todoVm.Collections["tasks"][0].Fields["title"]);
+            string expectedZhTask1 = todoBundle.Locales!.Locales["zh-CN"]["seedTask1"];
+            Assert.Equal(expectedZhTask1, todoVm.Collections["tasks"][0].Fields["title"]);
 
-            // 3. ai-inbox in French Auto mode targets French <-> English rather than Simplified Chinese
+            // 3. ai-inbox in Auto mode on the zh-CN host targets Chinese <-> English
             string capturedPrompt = string.Empty;
             var credStore = new CustomWidgetAiCredentialStore(Path.Combine(tempDir, "creds"));
             credStore.Upsert(new AiProviderCredentialEntry(
@@ -328,17 +329,17 @@ public sealed class CustomWidgetCompatibilityPromptAndLocaleTests
                 return new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(
-                        "{\"choices\":[{\"message\":{\"content\":\"{\\\"result\\\":\\\"Bonjour\\\",\\\"tag\\\":\\\"FR\\\",\\\"insight\\\":\\\"OK\\\"}\"}}]}",
+                        "{\"choices\":[{\"message\":{\"content\":\"{\\\"result\\\":\\\"你好\\\",\\\"tag\\\":\\\"ZH\\\",\\\"insight\\\":\\\"OK\\\"}\"}}]}",
                         Encoding.UTF8,
                         "application/json")
                 };
             }));
             var aiService = new DeskBoxAiService(credStore, prefsStore, httpClient);
             CustomWidgetTemplateBundle inboxBundle = CustomWidgetTemplates.GetTemplateBundle(CustomWidgetTemplates.AiInboxStarterId);
-            var inboxStore = new CustomWidgetDataStore("inbox-fr-test", Path.Combine(tempDir, "inbox"));
+            var inboxStore = new CustomWidgetDataStore("inbox-zh-test", Path.Combine(tempDir, "inbox"));
             await inboxStore.WriteWorkspaceBundleAsync(inboxBundle.ManifestJson, inboxBundle.LogicJs, locales: inboxBundle.Locales);
             using var inboxVm = new CustomWidgetViewModel(
-                new WidgetConfig { Id = "inbox-fr-test", Name = "AI Inbox", WidgetKind = WidgetKind.Custom },
+                new WidgetConfig { Id = "inbox-zh-test", Name = "AI Inbox", WidgetKind = WidgetKind.Custom },
                 localization,
                 store: inboxStore,
                 isPreviewOnly: false,
@@ -376,8 +377,8 @@ public sealed class CustomWidgetCompatibilityPromptAndLocaleTests
                 await Task.Delay(25);
             }
 
-            Assert.Contains("French", capturedPrompt, StringComparison.Ordinal);
-            Assert.DoesNotContain("non-Chinese -> Simplified Chinese", capturedPrompt, StringComparison.Ordinal);
+            Assert.Contains("Simplified Chinese", capturedPrompt, StringComparison.Ordinal);
+            Assert.DoesNotContain("French", capturedPrompt, StringComparison.Ordinal);
         }
         finally
         {
@@ -386,41 +387,27 @@ public sealed class CustomWidgetCompatibilityPromptAndLocaleTests
     }
 
     [Fact]
-    public void LocalizationAndQuickJsGuards_EnforceParityRtlAndPayloadBounds()
+    public void LocalizationAndQuickJsGuards_EnforceChineseFallbackRtlHelpersAndPayloadBounds()
     {
-        Assert.Equal("ar-SA", LocalizationService.ResolveEffectiveCultureName("ar-SA"));
+        // Chinese-only build: every requested culture collapses to Simplified Chinese.
+        Assert.Equal("zh-CN", LocalizationService.ResolveEffectiveCultureName("ar-SA"));
+        Assert.Equal("zh-CN", LocalizationService.ResolveEffectiveCultureName("zh-CN"));
+
+        // Culture helpers keep recognizing RTL scripts for text layout even though
+        // the host no longer ships non-Chinese resources.
         Assert.True(CustomWidgetLocaleCatalog.IsRightToLeftCulture("ar-SA"));
         Assert.False(CustomWidgetLocaleCatalog.IsRightToLeftCulture("de-DE"));
 
         string stringsDir = TestPaths.FromRepository("src/DeskBox/Strings");
-        string[] locales =
-        [
-            "zh-CN", "zh-TW", "en-US", "ja-JP", "ko-KR",
-            "fr-FR", "de-DE", "es-ES", "pt-BR", "ru-RU",
-            "ar-SA", "hi-IN", "bn-BD", "tr-TR"
-        ];
+        string[] locales = Directory.GetFiles(stringsDir, "*.json")
+            .Select(path => Path.GetFileNameWithoutExtension(path))
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToArray();
+        Assert.Equal(["zh-CN"], locales);
 
-        HashSet<string>? baseKeys = null;
-        var loadedMaps = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-        foreach (string loc in locales)
-        {
-            string json = File.ReadAllText(Path.Combine(stringsDir, $"{loc}.json"), Encoding.UTF8);
-            var map = JsonSerializer.Deserialize<Dictionary<string, string>>(json)!;
-            loadedMaps[loc] = map;
-            if (baseKeys is null)
-            {
-                baseKeys = new HashSet<string>(map.Keys, StringComparer.Ordinal);
-            }
-            else
-            {
-                Assert.True(baseKeys.SetEquals(map.Keys), $"Strings/{loc}.json key set differs from zh-CN.json.");
-            }
-        }
-
-        string enVectorTitle = loadedMaps["en-US"]["CustomWidget.Cap.vector-canvas.Title"];
-        Assert.NotEqual(enVectorTitle, loadedMaps["ja-JP"]["CustomWidget.Cap.vector-canvas.Title"]);
-        Assert.NotEqual(enVectorTitle, loadedMaps["de-DE"]["CustomWidget.Cap.vector-canvas.Title"]);
-        Assert.NotEqual(enVectorTitle, loadedMaps["ar-SA"]["CustomWidget.Cap.vector-canvas.Title"]);
+        string zhJson = File.ReadAllText(Path.Combine(stringsDir, "zh-CN.json"), Encoding.UTF8);
+        var zhMap = JsonSerializer.Deserialize<Dictionary<string, string>>(zhJson)!;
+        Assert.False(string.IsNullOrWhiteSpace(zhMap["CustomWidget.Cap.vector-canvas.Title"]));
 
         byte[] oversizedPayload = new byte[(4 * 1024 * 1024) + 16];
         DeskBoxQjsNativeInvokeOutcome qjsOutcome = CustomWidgetQuickJsInterop.InvokeBytecode(
@@ -698,8 +685,8 @@ public sealed class CustomWidgetCompatibilityPromptAndLocaleTests
     {
         // 1. System prompt holds Tier 0 directory; User prompt omits duplicate Tier 0 and trims composition quota on Refine
         string sysPrompt = CustomWidgetTemplates.BuildStudioCoCreationSystemPrompt("de-DE", useNativeTools: true);
-        Assert.Contains("DeskBox Native Capability & Component Directory", sysPrompt, StringComparison.Ordinal);
-        Assert.Contains("German (Deutsch)", sysPrompt, StringComparison.Ordinal);
+        Assert.Contains("DeskBox 原生能力与组件总目录", sysPrompt, StringComparison.Ordinal);
+        Assert.Contains("Simplified Chinese (简体中文)", sysPrompt, StringComparison.Ordinal);
 
         const string existingManifest = """
         {
@@ -725,7 +712,7 @@ public sealed class CustomWidgetCompatibilityPromptAndLocaleTests
             targetNodePath: "#titleNode (Text)",
             preferredEmoji: null,
             uiLanguage: "de-DE");
-        Assert.DoesNotContain("DeskBox Native Capability & Component Directory", refineUserPrompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("DeskBox 原生能力与组件总目录", refineUserPrompt, StringComparison.Ordinal);
 
         // 2. StreamingTurnAccumulator extracts live reply & component pulse during SSE tool call streaming
         var acc = new StreamingTurnAccumulator();

@@ -1,4 +1,4 @@
-using DeskBox.Models;
+﻿using DeskBox.Models;
 using DeskBox.Services;
 using DeskBox.ViewModels;
 
@@ -43,11 +43,11 @@ public sealed class QuickCaptureClipboardFormatterTests
 
         string formatted = QuickCaptureClipboardFormatter.FormatSingle(item, localization);
 
-        Assert.Contains("Content", formatted, StringComparison.Ordinal);
+        Assert.Contains("内容", formatted, StringComparison.Ordinal);
         Assert.Contains("meeting notes", formatted, StringComparison.Ordinal);
-        Assert.Contains("Attachments (2)", formatted, StringComparison.Ordinal);
-        Assert.Contains(@"Path: C:\captures\one.png", formatted, StringComparison.Ordinal);
-        Assert.Contains(@"Path: C:\captures\brief.pdf", formatted, StringComparison.Ordinal);
+        Assert.Contains("附件(2)", formatted, StringComparison.Ordinal);
+        Assert.Contains(@"路径: C:\captures\one.png", formatted, StringComparison.Ordinal);
+        Assert.Contains(@"路径: C:\captures\brief.pdf", formatted, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -72,10 +72,10 @@ public sealed class QuickCaptureClipboardFormatterTests
 
         string formatted = QuickCaptureClipboardFormatter.FormatBatch([first, second], localization);
 
-        Assert.Contains("Note 1", formatted, StringComparison.Ordinal);
-        Assert.Contains("Note 2", formatted, StringComparison.Ordinal);
+        Assert.Contains("随记 1", formatted, StringComparison.Ordinal);
+        Assert.Contains("随记 2", formatted, StringComparison.Ordinal);
         Assert.Contains("---", formatted, StringComparison.Ordinal);
-        Assert.Contains(@"Path: D:\second.txt", formatted, StringComparison.Ordinal);
+        Assert.Contains(@"路径: D:\second.txt", formatted, StringComparison.Ordinal);
     }
 
     [Fact]

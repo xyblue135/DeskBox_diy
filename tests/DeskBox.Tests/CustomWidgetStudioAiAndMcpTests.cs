@@ -181,9 +181,9 @@ public sealed class CustomWidgetStudioAiAndMcpTests
             targetNodePath: "#main",
             uiLanguage: "en-US");
 
-        int manifestPos = studioPrompt.IndexOf("## Current `manifest.json`", StringComparison.Ordinal);
-        int historyPos = studioPrompt.IndexOf("## Recent Co-Creation Conversation Context", StringComparison.Ordinal);
-        int requestPos = studioPrompt.IndexOf("## Current User Turn", StringComparison.Ordinal);
+        int manifestPos = studioPrompt.IndexOf("## 当前 `manifest.json`", StringComparison.Ordinal);
+        int historyPos = studioPrompt.IndexOf("## 最近共创对话上下文", StringComparison.Ordinal);
+        int requestPos = studioPrompt.IndexOf("## 本轮用户需求", StringComparison.Ordinal);
         Assert.True(manifestPos > 0);
         Assert.True(manifestPos < historyPos);
         Assert.True(historyPos < requestPos);
@@ -497,13 +497,14 @@ public sealed class CustomWidgetStudioAiAndMcpTests
     }
 
     [Fact]
-    public void DynamicBilingualSync_PairsActiveUiCultureWithEnglishOrBaseLocale()
+    public void DynamicBilingualSync_AlwaysPairsChineseUiWithEnglish()
     {
-        Assert.Equal(["zh-CN", "en-US"], CustomWidgetLocaleCatalog.ResolveBilingualCultureCodes("zh-CN"));
-        Assert.Equal(["ja-JP", "en-US"], CustomWidgetLocaleCatalog.ResolveBilingualCultureCodes("ja-JP"));
-        Assert.Equal(["ar-SA", "en-US"], CustomWidgetLocaleCatalog.ResolveBilingualCultureCodes("ar-SA"));
-        Assert.Equal(["en-US", "ko-KR"], CustomWidgetLocaleCatalog.ResolveBilingualCultureCodes("en-US", baseLocale: "ko-KR"));
-        Assert.Equal(["en-US", "zh-CN"], CustomWidgetLocaleCatalog.ResolveBilingualCultureCodes("en-US"));
+        // Fork lock: every UI culture normalizes to zh-CN, so bilingual sync always pairs zh-CN + en-US.
+        foreach (string culture in new[] { "zh-CN", "ja-JP", "ar-SA", "en-US", "ko-KR", "fr-FR" })
+        {
+            Assert.Equal(["zh-CN", "en-US"], CustomWidgetLocaleCatalog.ResolveBilingualCultureCodes(culture));
+            Assert.Equal(["zh-CN", "en-US"], CustomWidgetLocaleCatalog.ResolveBilingualCultureCodes(culture, baseLocale: "ko-KR"));
+        }
     }
 
     [Fact]

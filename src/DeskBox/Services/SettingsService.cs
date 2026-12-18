@@ -798,9 +798,7 @@ settings.WeatherRefreshIntervalMinutes = 60;
         settings.GlobalHotkeyModifiers = DefaultGlobalHotkeyModifiers;
         settings.GlobalHotkeyKey = DefaultGlobalHotkeyKey;
         settings.DesktopDoubleClickEnabled = false;
-        settings.Core.EnableShellContextMenu =
-            !AppDistributionService.Current.IsMicrosoftStore &&
-            !DeskBoxDataPathService.Current.IsPortableMode;
+        settings.Core.EnableShellContextMenu = !AppDistributionService.Current.IsMicrosoftStore && !DeskBoxDataPathService.Current.IsPortableMode;
         settings.DoubleClickToOpen = true;
         settings.FileWidgetFolderOpenBehavior = FileWidgetFolderOpenBehaviorNames.Explorer;
         settings.FileItemSystemContextMenuEnabled = false;

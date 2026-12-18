@@ -1,4 +1,4 @@
-using System.Net.Http;
+﻿using System.Net.Http;
 using System.IO;
 using System.Text.Json;
 using DeskBox.Controls.Studio;
@@ -407,7 +407,7 @@ public sealed class StudioReferenceImageUxTests
         string repoRoot = TestPaths.FromRepository(".");
         string stringsDir = Path.Combine(repoRoot, "src", "DeskBox", "Strings");
         string[] localeFiles = Directory.GetFiles(stringsDir, "*.json");
-        Assert.Equal(14, localeFiles.Length);
+        Assert.Single(localeFiles);
 
         foreach (string file in localeFiles)
         {

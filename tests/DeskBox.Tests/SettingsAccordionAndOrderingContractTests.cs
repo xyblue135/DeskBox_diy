@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace DeskBox.Tests;
 
@@ -543,15 +543,15 @@ public sealed class SettingsAccordionAndOrderingContractTests
 
     // Only automatic mode is recommended.
     [Fact]
-    public void Dictionary_EnUS_AutoStartWording()
+    public void Dictionary_ZhCn_AutoStartWording()
     {
-        string json = ReadRepositoryFile("src/DeskBox/Strings/en-US.json");
+        string json = ReadRepositoryFile("src/DeskBox/Strings/zh-CN.json");
 
         Assert.Matches(new Regex(
-            "\"Settings\\.AutoStart\\.Mode\\.ScheduledTask\"\\s*:\\s*\"Task Scheduler\"",
+            "\"Settings\\.AutoStart\\.Mode\\.ScheduledTask\"\\s*:\\s*\"计划任务\"",
             RegexOptions.CultureInvariant), json);
-        Assert.DoesNotMatch(new Regex(
-            "\"Settings\\.AutoStart\\.Mode\\.Standard\"\\s*:\\s*\"[^\"]*recommended",
+        Assert.Matches(new Regex(
+            "\"Settings\\.AutoStart\\.Mode\\.Standard\"\\s*:\\s*\"Windows 启动应用\"",
             RegexOptions.CultureInvariant), json);
     }
 

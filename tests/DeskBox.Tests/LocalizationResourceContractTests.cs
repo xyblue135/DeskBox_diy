@@ -25,6 +25,12 @@ public sealed partial class LocalizationResourceContractTests
         "tr-TR"
     ];
 
+    // Fork ships Simplified Chinese only; only src/DeskBox/Strings/zh-CN.json remains.
+    private static readonly string[] JsonLocales =
+    [
+        "zh-CN"
+    ];
+
     [Fact]
     public void JsonLocales_HaveIdenticalKeysValuesAndPlaceholders()
     {
@@ -36,29 +42,30 @@ public sealed partial class LocalizationResourceContractTests
             .ToArray()!;
 
         Assert.Equal(
-            SupportedLocales.OrderBy(locale => locale, StringComparer.Ordinal),
+            JsonLocales.OrderBy(locale => locale, StringComparer.Ordinal),
             actualLocales);
 
-        IReadOnlyDictionary<string, string> english = ReadJsonLocale(
-            Path.Combine(stringsDirectory, "en-US.json"));
+        IReadOnlyDictionary<string, string> baseline = ReadJsonLocale(
+            Path.Combine(stringsDirectory, "zh-CN.json"));
+        Assert.NotEmpty(baseline);
 
-        foreach (string locale in SupportedLocales)
+        foreach (string locale in JsonLocales)
         {
             IReadOnlyDictionary<string, string> localized = ReadJsonLocale(
                 Path.Combine(stringsDirectory, locale + ".json"));
 
             Assert.Equal(
-                english.Keys.OrderBy(key => key, StringComparer.Ordinal),
+                baseline.Keys.OrderBy(key => key, StringComparer.Ordinal),
                 localized.Keys.OrderBy(key => key, StringComparer.Ordinal));
 
-            foreach ((string key, string englishValue) in english)
+            foreach ((string key, string baselineValue) in baseline)
             {
                 string localizedValue = localized[key];
                 Assert.False(
                     string.IsNullOrWhiteSpace(localizedValue),
                     $"{locale}:{key} has an empty translation.");
                 Assert.Equal(
-                    GetPlaceholderIndexes(englishValue),
+                    GetPlaceholderIndexes(baselineValue),
                     GetPlaceholderIndexes(localizedValue));
             }
         }
@@ -205,7 +212,6 @@ public sealed partial class LocalizationResourceContractTests
         string projectDirectory = Path.Combine(root, "src", "DeskBox");
         string stringsDirectory = Path.Combine(projectDirectory, "Strings");
 
-        IReadOnlyDictionary<string, string> enUs = ReadJsonLocale(Path.Combine(stringsDirectory, "en-US.json"));
         IReadOnlyDictionary<string, string> zhCn = ReadJsonLocale(Path.Combine(stringsDirectory, "zh-CN.json"));
 
         var extractedKeys = new List<(string RelativeFile, string Key)>();
@@ -238,9 +244,6 @@ public sealed partial class LocalizationResourceContractTests
         foreach ((string relativeFile, string key) in extractedKeys)
         {
             Assert.True(
-                enUs.TryGetValue(key, out string? enValue) && !string.IsNullOrWhiteSpace(enValue),
-                $"XAML file '{relativeFile}' references missing or empty en-US key '{key}'.");
-            Assert.True(
                 zhCn.TryGetValue(key, out string? zhValue) && !string.IsNullOrWhiteSpace(zhValue),
                 $"XAML file '{relativeFile}' references missing or empty zh-CN key '{key}'.");
         }
@@ -268,7 +271,7 @@ public sealed partial class LocalizationResourceContractTests
         Assert.True(LocalizationService.IsPureSettingsUiKey("Settings.About.Version"));
         Assert.True(LocalizationService.IsPureSettingsUiKey("Settings.Appearance.Theme"));
 
-        foreach (string locale in new[] { "en-US", "zh-CN" })
+        foreach (string locale in new[] { "zh-CN" })
         {
             var dictionary = new Dictionary<string, string>(
                 ReadJsonLocale(Path.Combine(stringsDirectory, locale + ".json")),

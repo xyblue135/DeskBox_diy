@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -240,15 +240,16 @@ public sealed class GlanceCalendarAndImageServiceTests : IDisposable
     public void GlanceLocalization_AllLanguagesContainTheCompleteFeatureSet()
     {
         string stringsDirectory = Path.GetDirectoryName(TestPaths.FromRepository(
-            "src/DeskBox/Strings/en-US.json"))!;
-        Dictionary<string, string> english = ReadLocalizedStrings(
-            Path.Combine(stringsDirectory, "en-US.json"));
-        string[] glanceKeys = english.Keys
+            "src/DeskBox/Strings/zh-CN.json"))!;
+        Dictionary<string, string> chinese = ReadLocalizedStrings(
+            Path.Combine(stringsDirectory, "zh-CN.json"));
+        string[] glanceKeys = chinese.Keys
             .Where(key => key.StartsWith("Glance.", StringComparison.Ordinal) ||
                           key is "Widget.Settings.Glance" or
                               "WidgetContent.Glance.StatusLabel" or
                               "WidgetContent.Glance.StatusDescription")
             .ToArray();
+        Assert.NotEmpty(glanceKeys);
 
         foreach (string file in Directory.EnumerateFiles(stringsDirectory, "*.json"))
         {
@@ -260,12 +261,6 @@ public sealed class GlanceCalendarAndImageServiceTests : IDisposable
                 Assert.False(string.IsNullOrWhiteSpace(value),
                     $"{Path.GetFileName(file)} has an empty value for {key}");
             });
-
-            if (!file.EndsWith("en-US.json", StringComparison.OrdinalIgnoreCase))
-            {
-                Assert.NotEqual(english["Glance.Background.Title"], localized["Glance.Background.Title"]);
-                Assert.NotEqual(english["Glance.Actions.Next"], localized["Glance.Actions.Next"]);
-            }
         }
     }
 

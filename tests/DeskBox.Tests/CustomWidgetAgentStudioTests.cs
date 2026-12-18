@@ -1434,15 +1434,11 @@ public sealed class CustomWidgetAgentStudioTests
             Assert.Empty(rawManifest.I18n);
             CustomWidgetManifest manifest = rawManifest.WithLocales(hydrationBundle.Locales);
             Assert.NotEmpty(manifest.I18n);
-            Assert.Equal("喝水打卡", manifest.ResolveLocalizedName("zh-CN"));
-            Assert.Equal("喝水打卡", manifest.ResolveLocalizedName("zh-TW"));
-            Assert.Equal("Hydration Station", manifest.ResolveLocalizedName("en-US"));
-            Assert.Equal("水分補給ステーション", manifest.ResolveLocalizedName("ja-JP"));
-            Assert.Equal("수분 충전 스테이션", manifest.ResolveLocalizedName("ko-KR"));
-            Assert.Equal("Station Hydratation", manifest.ResolveLocalizedName("fr-FR"));
-            // Unknown locale falls back cleanly to en-US
-            Assert.Equal("Hydration Station", manifest.ResolveLocalizedName("it-IT"));
-            Assert.Equal("Hydration Station", manifest.ResolveLocalizedName("en-GB"));
+            // Fork lock: every culture lookup normalizes to zh-CN and resolves the Chinese copy.
+            foreach (string culture in new[] { "zh-CN", "zh-TW", "en-US", "ja-JP", "ko-KR", "fr-FR", "it-IT", "en-GB" })
+            {
+                Assert.Equal("喝水打卡", manifest.ResolveLocalizedName(culture));
+            }
 
             var cfg = new WidgetConfig
             {
@@ -1467,22 +1463,20 @@ public sealed class CustomWidgetAgentStudioTests
             Assert.Contains("饮水", vm.CapsuleTitle, StringComparison.Ordinal);
             rebuildCount = 0;
 
-            // Switch UI language to English -> live ViewRebuildRequested + Config.Name + CapsuleTitle switch immediately
+            // Fork lock: requested UI languages normalize back to zh-CN and keep the Chinese copy.
             localization.SetLanguage("en-US");
-            Assert.Equal(1, rebuildCount);
-            Assert.Equal("Hydration Station", cfg.Name);
-            Assert.Contains("Water", vm.CapsuleTitle, StringComparison.Ordinal);
+            Assert.Equal("zh-CN", localization.CurrentCultureName);
+            Assert.Equal("喝水打卡", cfg.Name);
+            Assert.Contains("饮水", vm.CapsuleTitle, StringComparison.Ordinal);
 
-            // Switch UI language to Japanese -> updates again
-            localization.SetLanguage("ja-JP");
-            Assert.Equal(2, rebuildCount);
-            Assert.Equal("水分補給ステーション", cfg.Name);
-            Assert.Contains("ml", vm.CapsuleTitle, StringComparison.Ordinal);
+            localization.NotifyExternalLanguageChange();
+            Assert.True(rebuildCount >= 1);
+            Assert.Equal("喝水打卡", cfg.Name);
+            Assert.Contains("饮水", vm.CapsuleTitle, StringComparison.Ordinal);
 
-            // Custom user-renamed widget title must NOT be overwritten on language change
+            // Custom user-renamed widget title must NOT be overwritten on language refresh
             cfg.Name = "My Custom Cup";
-            localization.SetLanguage("zh-TW");
-            Assert.Equal(3, rebuildCount);
+            localization.NotifyExternalLanguageChange();
             Assert.Equal("My Custom Cup", cfg.Name);
 
             // Verify manifest.json on disk was never mutated by language switching
@@ -1526,7 +1520,8 @@ public sealed class CustomWidgetAgentStudioTests
             string enName = manifest.ResolveLocalizedName("en-US");
             Assert.NotEmpty(zhName);
             Assert.NotEmpty(enName);
-            Assert.NotEqual(zhName, enName);
+            // Fork lock: en-US lookups normalize to zh-CN, so both resolve the Chinese name.
+            Assert.Equal(zhName, enName);
             Assert.DoesNotContain("$i18n", zhName, StringComparison.Ordinal);
             Assert.DoesNotContain("$i18n", enName, StringComparison.Ordinal);
 
@@ -1572,25 +1567,28 @@ public sealed class CustomWidgetAgentStudioTests
 
         string enSystem = CustomWidgetTemplates.BuildStudioCoCreationSystemPrompt(uiLanguage: "en-US");
         string enUser = CustomWidgetTemplates.BuildStudioCoCreationUserPrompt("Build a sprint timer", uiLanguage: "en-US");
-        Assert.Contains("Hard Runtime Contracts:", enSystem, StringComparison.Ordinal);
-        Assert.Contains("DeskBox UI English", enSystem, StringComparison.Ordinal);
-        Assert.DoesNotContain("硬性运行时契约", enSystem, StringComparison.Ordinal);
+        Assert.Contains("Simplified Chinese (简体中文)", enSystem, StringComparison.Ordinal);
+        Assert.Contains("硬性运行时契约", enSystem, StringComparison.Ordinal);
+        Assert.DoesNotContain("DeskBox UI English", enSystem, StringComparison.Ordinal);
+        Assert.DoesNotContain("Hard Runtime Contracts:", enSystem, StringComparison.Ordinal);
         Assert.Contains("Build a sprint timer", enUser, StringComparison.Ordinal);
 
         string jaSystem = CustomWidgetTemplates.BuildStudioCoCreationSystemPrompt(uiLanguage: "ja-JP");
         string jaUser = CustomWidgetTemplates.BuildStudioCoCreationUserPrompt("毎日の読書記録ウィジェット", uiLanguage: "ja-JP");
-        Assert.Contains("Hard Runtime Contracts:", jaSystem, StringComparison.Ordinal);
-        Assert.Contains("Japanese (日本語)", jaSystem, StringComparison.Ordinal);
-        Assert.DoesNotContain("硬性运行时契约", jaSystem, StringComparison.Ordinal);
+        Assert.Contains("Simplified Chinese (简体中文)", jaSystem, StringComparison.Ordinal);
+        Assert.Contains("硬性运行时契约", jaSystem, StringComparison.Ordinal);
+        Assert.DoesNotContain("Hard Runtime Contracts:", jaSystem, StringComparison.Ordinal);
+        Assert.DoesNotContain("Japanese (日本語)", jaSystem, StringComparison.Ordinal);
         Assert.Contains("毎日の読書記録ウィジェット", jaUser, StringComparison.Ordinal);
 
         string repairEn = CustomWidgetTemplates.BuildChatAiRepairPrompt(
             "{ \"schemaVersion\": 1 }",
             [new CustomWidgetValidationDiagnostic("$.root", "Missing root element")],
             uiLanguage: "de-DE");
-        Assert.Contains("German (Deutsch)", repairEn, StringComparison.Ordinal);
+        Assert.Contains("Simplified Chinese (简体中文)", repairEn, StringComparison.Ordinal);
+        Assert.Contains("未通过本地引擎校验", repairEn, StringComparison.Ordinal);
         Assert.Contains("`$.root`: Missing root element", repairEn, StringComparison.Ordinal);
-        Assert.DoesNotContain("校验未通过", repairEn, StringComparison.Ordinal);
+        Assert.DoesNotContain("German (Deutsch)", repairEn, StringComparison.Ordinal);
 
         string agentKo = CustomWidgetTemplates.BuildLocalAgentPrompt(
             "Make a compact Pomodoro widget",
@@ -1598,7 +1596,8 @@ public sealed class CustomWidgetAgentStudioTests
             @"C:\Data\w1\manifest.json",
             @"C:\Data",
             uiLanguage: "ko-KR");
-        Assert.Contains("Korean (한국어)", agentKo, StringComparison.Ordinal);
+        Assert.Contains("DeskBox 原生自定义格子开发规范", agentKo, StringComparison.Ordinal);
+        Assert.DoesNotContain("Korean (한국어)", agentKo, StringComparison.Ordinal);
         Assert.Contains(@"C:\Data\SKILL.md", agentKo, StringComparison.Ordinal);
     }
 

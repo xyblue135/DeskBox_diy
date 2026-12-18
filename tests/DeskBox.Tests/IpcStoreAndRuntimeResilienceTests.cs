@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text;
 using System.Text.Json;
 using DeskBox.Helpers;
@@ -404,18 +404,13 @@ public sealed class IpcStoreAndRuntimeResilienceTests
             }
         };
 
+        // Chinese-only build: every culture request resolves to the zh-CN dictionary.
         string[] cultures = ["en-US", "zh-CN", "ja-JP"];
         Parallel.For(0, 240, index =>
         {
             string culture = cultures[index % cultures.Length];
             IReadOnlyDictionary<string, string> dict = manifest.ResolveI18nDictionary(culture);
-            string expected = culture switch
-            {
-                "zh-CN" => "你好",
-                "ja-JP" => "こんにちは",
-                _ => "Hello"
-            };
-            Assert.Equal(expected, dict["title"]);
+            Assert.Equal("你好", dict["title"]);
         });
     }
 

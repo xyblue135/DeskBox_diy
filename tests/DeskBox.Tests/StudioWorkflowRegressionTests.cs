@@ -29,12 +29,14 @@ public sealed class StudioWorkflowRegressionTests
     """;
 
     [Fact]
-    public async Task PreviewExports_RequireConsentAndKeepTheOriginalBytes()
+    public async Task FutureVersionExports_AreRejectedAndKeepOriginalBytes()
     {
+        // At app version 1.6.4 the old 1.6.4 preview-minimum recovery copy is no longer reachable:
+        // 1.6.4 manifests are compatible now, so future-version packages must be rejected outright.
         const string manifest = """
         {"id":"user.fork-test","name":"Test","origin":"local","version":"1.0.0","schemaVersion":1,
          "design":{"accent":"teal"},"root":"txt","elements":{"txt":{"type":"Text","text":"test"}},
-         "minAppVersion":"1.6.4","requiredFeatures":["design"]}
+         "minAppVersion":"1.6.5","requiredFeatures":["design"]}
         """;
         var temp = Directory.CreateTempSubdirectory("deskbox-preview-copy-");
         try
@@ -43,12 +45,11 @@ public sealed class StudioWorkflowRegressionTests
             await CustomWidgetPackageService.ExportSharePackageFromBundleAsync(manifest,null,null,path);
             byte[] original = await File.ReadAllBytesAsync(path);
             await Assert.ThrowsAsync<CustomWidgetIncompatibleVersionException>(() => CustomWidgetPackageService.ReadPackageBundleAsync(path));
-            await Assert.ThrowsAsync<OperationCanceledException>(() => CustomWidgetPackageService.ReadWorkshopImportAsync(path,()=>Task.FromResult(false)));
-            var copy = await CustomWidgetPackageService.ReadWorkshopImportAsync(path,()=>Task.FromResult(true));
-            Assert.Equal("1.6.3", copy.Manifest.MinAppVersion);
-            Assert.Equal("community",copy.Manifest.Origin);
+            await Assert.ThrowsAsync<CustomWidgetIncompatibleVersionException>(() => CustomWidgetPackageService.ReadWorkshopImportAsync(path,()=>Task.FromResult(false)));
+            await Assert.ThrowsAsync<CustomWidgetIncompatibleVersionException>(() => CustomWidgetPackageService.ReadWorkshopImportAsync(path,()=>Task.FromResult(true)));
             Assert.Equal(original,await File.ReadAllBytesAsync(path));
-            Assert.Null(WidgetFeatureRequirements.PreviewExportCopy(manifest.Replace("1.6.4","9.9.9")));
+            Assert.Null(WidgetFeatureRequirements.PreviewExportCopy(manifest.Replace("1.6.5","1.6.4")));
+            Assert.Null(WidgetFeatureRequirements.PreviewExportCopy(manifest.Replace("1.6.5","9.9.9")));
             Assert.Null(WidgetFeatureRequirements.PreviewExportCopy(manifest.Replace("[\"design\"]","[\"unknown\"]")));
         }
         finally { temp.Delete(true); }
@@ -74,22 +75,24 @@ public sealed class StudioWorkflowRegressionTests
     public void InspirationsAreLocalizedPlainTextAndLeaveSizeToTheModel()
     {
         Assert.InRange(StudioInspiration.Topics.Length, 20, 30);
-        foreach (var locale in CustomWidgetLocaleCatalog.SupportedLocales)
+        string localeDir = TestPaths.FromRepository("src/DeskBox/Strings");
+        string[] localeFiles = Directory.GetFiles(localeDir, "*.json")
+            .Select(path => Path.GetFileName(path)!)
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToArray();
+        Assert.Equal(["zh-CN.json"], localeFiles);
+        var text = JsonNode.Parse(File.ReadAllText(Path.Combine(localeDir, "zh-CN.json")))!;
+        var labels = new HashSet<string>();
+        var prompts = new HashSet<string>();
+        foreach (string topic in StudioInspiration.Topics)
         {
-            var file = TestPaths.FromRepository("src/DeskBox/Strings/" + locale.Code + ".json");
-            var text = JsonNode.Parse(File.ReadAllText(file))!;
-            var labels = new HashSet<string>();
-            var prompts = new HashSet<string>();
-            foreach (string topic in StudioInspiration.Topics)
-            {
-                var key = "CustomWidget.Workshop.Ideas." + topic;
-                string label = text[key + ".Label"]!.ToString();
-                string prompt = text[key + ".Prompt"]!.ToString();
-                Assert.True(label.Trim().Length > 0 && labels.Add(label), file + " " + topic);
-                Assert.DoesNotMatch(@"[\p{So}\uD800-\uDFFF\uFE0F]", label);
-                Assert.True(prompt.Length > label.Length && prompts.Add(prompt), file + " " + topic);
-                Assert.DoesNotMatch(@"\d\s*(?:[×xX*]\s*\d|px|dip)", prompt);
-            }
+            var key = "CustomWidget.Workshop.Ideas." + topic;
+            string label = text[key + ".Label"]!.ToString();
+            string prompt = text[key + ".Prompt"]!.ToString();
+            Assert.True(label.Trim().Length > 0 && labels.Add(label), "zh-CN " + topic);
+            Assert.DoesNotMatch(@"[\p{So}\uD800-\uDFFF\uFE0F]", label);
+            Assert.True(prompt.Length > label.Length && prompts.Add(prompt), "zh-CN " + topic);
+            Assert.DoesNotMatch(@"\d\s*(?:[×xX*]\s*\d|px|dip)", prompt);
         }
     }
 
@@ -296,6 +299,7 @@ public sealed class StudioWorkflowRegressionTests
         Assert.False(CustomWidgetManifestParser.IsIncompatibleClientVersion(CustomWidgetManifestParser.Parse(old.ToJsonString()).Diagnostics));
         Assert.Equal("1.6.3",JsonNode.Parse(WidgetFeatureRequirements.Stamp(old.ToJsonString()))!["minAppVersion"]!.ToString());
         old["isCustomized"]=true;
+        old["minAppVersion"]="1.6.5";
         Assert.True(CustomWidgetManifestParser.IsIncompatibleClientVersion(CustomWidgetManifestParser.Parse(old.ToJsonString()).Diagnostics));
         old["isCustomized"]=false;
         old["name"]="Different";

@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Net;
 using System.Text;
@@ -592,10 +592,10 @@ public sealed class CustomWidgetI18nArchitectureTests
             string localesDir = Path.Combine(tempDir, "locales");
             CustomWidgetLocaleCatalog.SaveToDirectory(localesDir, worldClock.Locales);
 
-            // 1. Lazy runtime loader loads ONLY active culture + zh-CN/en-US fallbacks (3 files instead of 13)
+            // 1. Lazy runtime loader loads ONLY the active zh-CN culture + fallbacks (<= 3 files instead of 13)
             CustomWidgetLocaleCatalog lazyFr = CustomWidgetLocaleCatalog.LoadLazyForRuntimeCulture(localesDir, "fr-FR");
             Assert.True(lazyFr.Locales.Count <= 3);
-            Assert.Contains("fr-FR", lazyFr.Locales.Keys);
+            Assert.Contains("zh-CN", lazyFr.Locales.Keys);
             Assert.Contains("en-US", lazyFr.Locales.Keys);
             Assert.DoesNotContain("ru-RU", lazyFr.Locales.Keys);
 

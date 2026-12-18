@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using DeskBox.Controls;
 using DeskBox.Controls.WidgetContents;
 using DeskBox.Helpers;
@@ -200,7 +200,7 @@ public sealed class OutboundShellDragEngineTests
     {
         string stringsDir = TestPaths.FromRepository("src/DeskBox/Strings");
         string[] localeFiles = Directory.GetFiles(stringsDir, "*.json");
-        Assert.Equal(14, localeFiles.Length);
+        Assert.Single(localeFiles);
 
         foreach (string file in localeFiles)
         {

@@ -45,13 +45,12 @@ public sealed class AppUpdateManifestMalformedFeedTests : IDisposable
     [InlineData("blockedVersions")]
     [InlineData("summary")]
     [InlineData("releaseNotes")]
-    public async Task CheckForUpdatesAsync_TreatsExplicitNullCollectionAsEmpty(string nullField)
+    public async Task ContentManifest_TreatsExplicitNullCollectionAsEmpty(string nullField)
     {
-        // Before the fix a null blockedVersions made IsVersionBlocked throw
-        // NullReferenceException out of the check (the catch filter there
-        // only knows HTTP / JSON / IO exceptions), so the background loop
-        // logged "crashed" every retry and the About page showed a failed
-        // check for as long as the feed carried the null.
+        // A null blockedVersions made IsVersionBlocked throw
+        // NullReferenceException; null summary / releaseNotes made the
+        // content path throw while resolving notes. Every collection must
+        // degrade to empty instead.
         string arch = AppUpdateService.CurrentInstallerArchitectureSuffix;
         string blockedJson = nullField == "blockedVersions" ? "null" : "[]";
         string summaryJson = nullField == "summary" ? "null" : "{}";
@@ -61,7 +60,8 @@ public sealed class AppUpdateManifestMalformedFeedTests : IDisposable
             {
               "schemaVersion": 1,
               "version": "1.7.0",
-              "downloadUrl": "https://deskbox.fun/DeskBox_Setup_1.7.0_{{arch}}.exe",
+              "releaseNotesUrl": "{{ReleaseNotesUrl}}",
+              "downloadUrl": "https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.7.0_{{arch}}.exe",
               "sha256": "{{sha256}}",
               "blockedVersions": {{blockedJson}},
               "summary": {{summaryJson}},
@@ -72,16 +72,18 @@ public sealed class AppUpdateManifestMalformedFeedTests : IDisposable
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json")
         }));
-        var service = new AppUpdateService(httpClient, ManifestUrl, _tempRoot);
 
-        AppUpdateCheckResult result = await service.CheckForUpdatesAsync("1.6.9");
+        AppUpdateManifest? manifest = await AppUpdateService.FetchContentManifestAsync(
+            ManifestUrl,
+            httpClient,
+            CancellationToken.None);
 
-        Assert.Equal(AppUpdateCheckStatus.UpdateAvailable, result.Status);
-        Assert.NotNull(result.Manifest);
-        Assert.Equal("1.7.0", result.Manifest!.Version);
-        Assert.Empty(result.Manifest.BlockedVersions);
-        Assert.Empty(result.Manifest.Summary);
-        Assert.Empty(result.Manifest.ReleaseNotes);
+        Assert.NotNull(manifest);
+        Assert.Equal("1.7.0", manifest!.Version);
+        Assert.Empty(manifest.BlockedVersions);
+        Assert.Empty(manifest.Summary);
+        Assert.Empty(manifest.ReleaseNotes);
+        Assert.True(manifest.HasReleaseNotesOrUrl);
     }
 
     [Fact]
@@ -131,13 +133,13 @@ public sealed class AppUpdateManifestMalformedFeedTests : IDisposable
     }
 
     [Theory]
-    [InlineData("""{"tag_name":"v1.2.4","html_url":"https://github.com/Tianyu199509/DeskBox/releases/tag/v1.2.4","assets":null}""")]
-    [InlineData("""{"tag_name":"v1.2.4","html_url":"https://github.com/Tianyu199509/DeskBox/releases/tag/v1.2.4","assets":[{"name":null,"browser_download_url":"https://github.com/Tianyu199509/DeskBox/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe","size":10}]}""")]
-    public async Task CheckForUpdatesAsync_WhenGitHubReleaseLacksUsableAssets_ReportsFailureInsteadOfThrowing(string releaseJson)
+    [InlineData("""{"tag_name":"v1.2.4","html_url":"https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.2.4","assets":null}""")]
+    [InlineData("""{"tag_name":"v1.2.4","html_url":"https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.2.4","assets":[{"name":null,"browser_download_url":"https://github.com/xyblue135/DeskBox_diy/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe","size":10}]}""")]
+    public async Task CheckForUpdatesAsync_WhenGitHubReleaseLacksUsableAssets_ReportsInvalidManifestInsteadOfThrowing(string releaseJson)
     {
-        // The GitHub fallback runs when the manifest is unreachable. A
-        // release object without a usable assets array must fall back to the
-        // manifest's own Failed result, not surface a NullReferenceException.
+        // The GitHub release object without a usable assets array must
+        // degrade to an InvalidManifest result, not surface a
+        // NullReferenceException.
         using var httpClient = new HttpClient(new StubHttpMessageHandler(request =>
             request.RequestUri!.Host.Contains("api.github.com", StringComparison.OrdinalIgnoreCase)
                 ? new HttpResponseMessage(HttpStatusCode.OK)
@@ -157,7 +159,7 @@ public sealed class AppUpdateManifestMalformedFeedTests : IDisposable
 
         Assert.Null(thrown);
         Assert.NotNull(result);
-        Assert.Equal(AppUpdateCheckStatus.Failed, result!.Status);
+        Assert.Equal(AppUpdateCheckStatus.InvalidManifest, result!.Status);
     }
 
     [Fact]

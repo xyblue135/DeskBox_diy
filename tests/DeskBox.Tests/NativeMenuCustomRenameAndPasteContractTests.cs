@@ -1,4 +1,4 @@
-using DeskBox.Helpers;
+﻿using DeskBox.Helpers;
 
 namespace DeskBox.Tests;
 
@@ -280,8 +280,7 @@ public sealed class NativeMenuCustomRenameAndPasteContractTests
     {
         string[] languages =
         [
-            "ar-SA", "bn-BD", "de-DE", "en-US", "es-ES", "fr-FR",
-            "hi-IN", "ja-JP", "ko-KR", "pt-BR", "ru-RU", "tr-TR", "zh-CN", "zh-TW"
+            "zh-CN"
         ];
 
         foreach (string language in languages)

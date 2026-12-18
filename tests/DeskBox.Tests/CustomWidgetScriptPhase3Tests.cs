@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using DeskBox.Models;
 using DeskBox.Services;
 
@@ -410,7 +410,7 @@ public sealed class CustomWidgetScriptPhase3Tests
             Assert.NotNull(importedShare.Locales);
             Assert.False(importedShare.Locales!.IsEmpty);
             Assert.Equal("脚本计数器", importedShare.Manifest.ResolveLocalizedName("zh-CN"));
-            Assert.Equal("Script Counter", importedShare.Manifest.ResolveLocalizedName("en-US"));
+            Assert.Equal("脚本计数器", importedShare.Manifest.ResolveLocalizedName("en-US"));
 
             string legacyExtPath = Path.Combine(tempDir, "counter.dbbox");
             File.Copy(sharePkgPath, legacyExtPath);

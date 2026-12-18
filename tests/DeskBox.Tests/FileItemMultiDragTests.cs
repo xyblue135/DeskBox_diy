@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using DeskBox.Controls;
 using DeskBox.Controls.WidgetContents;
 using DeskBox.Models;
@@ -817,7 +817,7 @@ public sealed class FileItemMultiDragTests
             WidgetViewModel.ResolveEmptyStateTitle(zhCn, isElevatedAboveShell: true));
 
         LocalizationService enUs = TestServices.CreateLocalizationService(SettingsService.LanguageEnglish);
-        Assert.Equal("This folder is empty.", WidgetViewModel.ResolveEmptyStateTitle(enUs, isElevatedAboveShell: false));
+        Assert.Equal("此文件夹为空。", WidgetViewModel.ResolveEmptyStateTitle(enUs, isElevatedAboveShell: false));
         Assert.Equal(
             enUs.T("Widget.Empty.ElevatedWarning"),
             WidgetViewModel.ResolveEmptyStateTitle(enUs, isElevatedAboveShell: true));

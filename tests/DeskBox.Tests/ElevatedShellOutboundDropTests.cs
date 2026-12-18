@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.RegularExpressions;
 using DeskBox.Controls.WidgetContents;
 using DeskBox.Helpers;
@@ -12,20 +12,7 @@ public sealed class ElevatedShellOutboundDropTests
 {
     private static readonly string[] ExpectedLocales =
     [
-        "ar-SA",
-        "bn-BD",
-        "de-DE",
-        "en-US",
-        "es-ES",
-        "fr-FR",
-        "hi-IN",
-        "ja-JP",
-        "ko-KR",
-        "pt-BR",
-        "ru-RU",
-        "tr-TR",
         "zh-CN",
-        "zh-TW",
     ];
 
     [Theory]

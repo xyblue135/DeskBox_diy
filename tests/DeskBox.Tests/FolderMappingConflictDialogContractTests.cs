@@ -1,4 +1,4 @@
-using DeskBox.Services;
+﻿using DeskBox.Services;
 using DeskBox.Views;
 
 namespace DeskBox.Tests;
@@ -82,8 +82,7 @@ public sealed class FolderMappingConflictDialogContractTests
     {
         string[] languages =
         [
-            "ar-SA", "bn-BD", "de-DE", "en-US", "es-ES", "fr-FR", "hi-IN",
-            "ja-JP", "ko-KR", "pt-BR", "ru-RU", "tr-TR", "zh-CN", "zh-TW",
+            "zh-CN",
         ];
         string[] newKeys =
         [

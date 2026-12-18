@@ -1,10 +1,10 @@
-namespace DeskBox.Services;
+﻿namespace DeskBox.Services;
 
 /// <summary>
 /// Channel visibility for settings-search results (route 1 of the search
 /// channel filter). A few settings only realize UI in the direct-installer
-/// build — direct-channel update toggles and the store-support card only exist
-/// on the direct update channel — so their catalog entries are skipped while
+/// build — direct-channel update toggles only exist on the direct update
+/// channel — so their catalog entries are skipped while
 /// the search index is built in Microsoft Store builds; otherwise the results
 /// would dead-end on a page that never shows those controls. Keys shared by
 /// both channels (update delivery, hotkey elevation notes) stay unfiltered.
@@ -19,18 +19,16 @@ internal static class SettingsSearchChannelPolicy
     // instead of silently unfiltering Store search results.
     private const string SettingsKeyPrefix = "Settings.";
 
-    // The Store manages startup via its manifest and has no method selector.
-    // Direct-only update toggles, then the About
-    // store-support card. New entries need the reason they are
-    // direct-installer-only spelled out above.
+    // The Store manages startup via its manifest and has no method selector,
+    // and direct-channel update toggles only exist on the direct channel.
+    // New entries need the reason they are direct-installer-only spelled out above.
     internal static HashSet<string> DirectOnlyHeaderKeys { get; } = new(StringComparer.Ordinal)
     {
         SettingsKeyPrefix + "AutoStart.Mode.Title",
         SettingsKeyPrefix + "Update.AutoCheck",
         SettingsKeyPrefix + "Update.AutoDownload",
         SettingsKeyPrefix + "Update.AutoSwitchRoute",
-        SettingsKeyPrefix + "Update.ShowUpdateToast",
-        SettingsKeyPrefix + "About.StoreSupportTitle"
+        SettingsKeyPrefix + "Update.ShowUpdateToast"
     };
 
     // Store-only notices whose controls are collapsed in Direct builds.

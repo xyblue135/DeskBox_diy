@@ -1,4 +1,4 @@
-using DeskBox.Models;
+﻿using DeskBox.Models;
 using DeskBox.Services;
 using DeskBox.ViewModels;
 using Microsoft.UI.Xaml;
@@ -631,7 +631,7 @@ public sealed class TodoWidgetViewModelTests : IDisposable
         Assert.True(await viewModel.SetRecurrenceAsync(item.Id, TodoRecurrenceMode.Daily));
 
         Assert.Equal(TodoRecurrenceMode.Daily, item.RecurrenceMode);
-        Assert.Contains("Daily", item.DueStatusText, StringComparison.Ordinal);
+        Assert.Contains("每天", item.DueStatusText, StringComparison.Ordinal);
 
         var reloaded = CreateViewModel("todo-widget");
         await reloaded.InitializeAsync();
@@ -906,9 +906,9 @@ public sealed class TodoWidgetViewModelTests : IDisposable
         Assert.False(viewModel.HasVisibleItems);
         Assert.Equal(Visibility.Collapsed, viewModel.ListVisibility);
         Assert.Equal(Visibility.Visible, viewModel.EmptyStateVisibility);
-        Assert.Equal("No tasks", viewModel.EmptyStateTitle);
+        Assert.Equal("暂无待办", viewModel.EmptyStateTitle);
         viewModel.SelectedFilter = TodoFilter.Today;
-        Assert.Equal("No tasks due today.", viewModel.EmptyStateTitle);
+        Assert.Equal("今天没有到期的待办", viewModel.EmptyStateTitle);
         viewModel.SelectedFilter = TodoFilter.All;
 
         var item = await viewModel.AddItemAsync("task");
@@ -924,12 +924,12 @@ public sealed class TodoWidgetViewModelTests : IDisposable
         Assert.False(viewModel.HasVisibleItems);
         Assert.Equal(Visibility.Collapsed, viewModel.ListVisibility);
         Assert.Equal(Visibility.Visible, viewModel.EmptyStateVisibility);
-        Assert.Equal("No active tasks.", viewModel.EmptyStateTitle);
+        Assert.Equal("暂无进行中的待办", viewModel.EmptyStateTitle);
 
         viewModel.SelectedFilter = TodoFilter.Important;
 
         Assert.False(viewModel.HasVisibleItems);
-        Assert.Equal("No important tasks.", viewModel.EmptyStateTitle);
+        Assert.Equal("暂无重要待办", viewModel.EmptyStateTitle);
     }
 
     [Fact]
@@ -1505,7 +1505,7 @@ public sealed class TodoWidgetViewModelTests : IDisposable
         Assert.Equal(item.Id, completedToday.Id);
         Assert.True(completedToday.IsCompleted);
         Assert.Equal(Windows.UI.Text.TextDecorations.Strikethrough, completedToday.TextDecorations);
-        Assert.Contains("Done for today (resumes tomorrow)", completedToday.DueStatusText, StringComparison.Ordinal);
+        Assert.Contains("今日已完成（明天继续）", completedToday.DueStatusText, StringComparison.Ordinal);
 
         viewModel.SelectedFilter = TodoFilter.Active;
         Assert.Empty(viewModel.VisibleItems);
@@ -1536,7 +1536,7 @@ public sealed class TodoWidgetViewModelTests : IDisposable
         Assert.False(viewModel.VisibleItems[0].IsCompleted);
         Assert.Equal(tomorrowPreview.Id, viewModel.VisibleItems[0].Id);
         Assert.Equal("0/2", viewModel.VisibleItems[0].StepProgressText);
-        Assert.DoesNotContain("Done for today", completedToday.DueStatusText, StringComparison.Ordinal);
+        Assert.DoesNotContain("今日已完成", completedToday.DueStatusText, StringComparison.Ordinal);
 
         viewModel.SelectedFilter = TodoFilter.Today;
         Assert.Equal(tomorrowPreview.Id, Assert.Single(viewModel.VisibleItems).Id);

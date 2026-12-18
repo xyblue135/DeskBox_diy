@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using DeskBox.Platform;
 using DeskBox.Services;
@@ -220,7 +220,7 @@ public sealed class FolderPickerModernizationContractTests
         var expectedCalls = new Dictionary<string, int>
         {
             ["src/DeskBox/Views/SettingsSections/GlanceWidgetSettingsSection.xaml.cs"] = 1,
-            ["src/DeskBox/Views/SettingsWindow.Maintenance.cs"] = 3,
+            ["src/DeskBox/Views/SettingsWindow.Maintenance.cs"] = 2,
             ["src/DeskBox/Views/SettingsWindow.StorageAndUpdates.cs"] = 1
         };
 
@@ -242,7 +242,7 @@ public sealed class FolderPickerModernizationContractTests
             totalCalls += callCount;
         }
 
-        Assert.Equal(5, totalCalls);
+        Assert.Equal(4, totalCalls);
 
         // Tray and jump-list entrances route through the shared
         // CreateFolderWidgetFromPickerAsync (with the owner-source label and

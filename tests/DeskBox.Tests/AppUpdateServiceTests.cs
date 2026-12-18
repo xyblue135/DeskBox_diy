@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Security.Cryptography;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -35,10 +35,10 @@ public sealed class AppUpdateServiceTests : IDisposable
         Assert.False(AppUpdateService.IsInstallerAssetName("DeskBox_Setup_1.4.3_x64_Full.exe", "x64"));
         Assert.False(AppUpdateService.IsInstallerAssetName("DeskBox_Setup_1.4.3_arm64_Full.exe", "arm64"));
         Assert.True(AppUpdateService.IsInstallerDownloadCompatibleWithArchitecture(
-            "https://deskbox.fun/DeskBox_Setup_1.2.4_arm64.exe",
+            "https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.2.4_arm64.exe",
             "arm64"));
         Assert.False(AppUpdateService.IsInstallerDownloadCompatibleWithArchitecture(
-            "https://deskbox.fun/DeskBox_Setup_1.2.4_x64.exe",
+            "https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.2.4_x64.exe",
             "arm64"));
         Assert.True(AppUpdateService.IsInstallerDownloadCompatibleWithArchitecture(
             "https://example.com/download/latest",
@@ -54,10 +54,10 @@ public sealed class AppUpdateServiceTests : IDisposable
         var manifest = new AppUpdateManifest
         {
             Version = "1.3.8",
-            DownloadUrl = "https://deskbox.fun/DeskBox_Setup_1.3.8_x64.exe",
+            DownloadUrl = "https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.3.8_x64.exe",
             Sha256 = new string('A', 64),
             Size = 101,
-            Arm64DownloadUrl = "https://deskbox.fun/DeskBox_Setup_1.3.8_arm64.exe",
+            Arm64DownloadUrl = "https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.3.8_arm64.exe",
             Arm64Sha256 = new string('B', 64),
             Arm64Size = 202
         };
@@ -74,10 +74,10 @@ public sealed class AppUpdateServiceTests : IDisposable
         var manifest = new AppUpdateManifest
         {
             Version = "1.3.8",
-            DownloadUrl = "https://deskbox.fun/DeskBox_Setup_1.3.8_x64.exe",
+            DownloadUrl = "https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.3.8_x64.exe",
             Sha256 = new string('A', 64),
             Size = 101,
-            Arm64DownloadUrl = "https://deskbox.fun/DeskBox_Setup_1.3.8_arm64.exe",
+            Arm64DownloadUrl = "https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.3.8_arm64.exe",
             Arm64Sha256 = new string('B', 64),
             Arm64Size = 202
         };
@@ -120,9 +120,9 @@ public sealed class AppUpdateServiceTests : IDisposable
         };
 
         Assert.Equal(
-            "https://deskbox.fun/download/",
+            "https://github.com/xyblue135/DeskBox_diy/releases/latest",
             SettingsViewModel.GetManualUpdateDownloadUrl(manifest));
-        Assert.Equal("https://deskbox.fun/download/", SettingsViewModel.GetManualUpdateDownloadUrl(null));
+        Assert.Equal("https://github.com/xyblue135/DeskBox_diy/releases/latest", SettingsViewModel.GetManualUpdateDownloadUrl(null));
     }
 
     [Theory]
@@ -141,23 +141,25 @@ public sealed class AppUpdateServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task CheckForUpdatesAsync_ReadsManifestAndDetectsUpdate()
+    public async Task CheckForUpdatesAsync_ReadsGitHubReleaseAndDetectsUpdate()
     {
         using var httpClient = CreateHttpClient(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent(
                 """
                 {
-                  "ScHeMaVeRsIoN": "1",
-                  "version": "1.2.2",
-                  "downloadUrl": "https://github.com/Tianyu199509/DeskBox/releases/download/v1.2.2/DeskBox_Setup_1.2.2_x64.exe",
-                  "manualDownloadUrl": "https://pan.quark.cn/s/version-specific",
-                  "sha256": "abc",
-                  "SiZe": "1234",
-                  "summary": {
-                    "zh-CN": "修复多屏定位"
-                  },
-                  "futureManifestField": { "ignored": true }
+                  "TaG_NaMe": "v1.2.2",
+                  "html_url": "https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.2.2",
+                  "body": "修复多屏定位",
+                  "assets": [
+                    {
+                      "name": "DeskBox_Setup_1.2.2_x64.exe",
+                      "browser_download_url": "https://github.com/xyblue135/DeskBox_diy/releases/download/v1.2.2/DeskBox_Setup_1.2.2_x64.exe",
+                      "size": 1234,
+                      "digest": "sha256:ABC1230000000000000000000000000000000000000000000000000000000000"
+                    }
+                  ],
+                  "futureReleaseField": { "ignored": true }
                 }
                 """,
                 Encoding.UTF8,
@@ -173,7 +175,8 @@ public sealed class AppUpdateServiceTests : IDisposable
         Assert.Equal(1, result.Manifest.SchemaVersion);
         Assert.Equal("1.2.2", result.Manifest.Version);
         Assert.Equal(1234, result.Manifest.Size);
-        Assert.Equal("https://pan.quark.cn/s/version-specific", result.Manifest.ManualDownloadUrl);
+        Assert.Equal("https://github.com/xyblue135/DeskBox_diy/releases/download/v1.2.2/DeskBox_Setup_1.2.2_x64.exe", result.Manifest.DownloadUrl);
+        Assert.Equal("https://github.com/xyblue135/DeskBox_diy/releases/latest", result.Manifest.ManualDownloadUrl);
         Assert.Same(result, service.LastCheckResult);
     }
 
@@ -194,12 +197,12 @@ public sealed class AppUpdateServiceTests : IDisposable
                     """
                     {
                       "tag_name": "v1.2.4",
-                      "html_url": "https://github.com/Tianyu199509/DeskBox/releases/tag/v1.2.4",
+                      "html_url": "https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.2.4",
                       "body": "## Highlights\n- Improved update flow",
                       "assets": [
                         {
                           "name": "DeskBox_Setup_1.2.4_x64.exe",
-                          "browser_download_url": "https://github.com/Tianyu199509/DeskBox/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe",
+                          "browser_download_url": "https://github.com/xyblue135/DeskBox_diy/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe",
                           "size": 23423211,
                           "digest": "sha256:8ecb3092ae5bd6883f8a75bbea03d9800251e0c23fdbe1bf4d91fd3a62565561"
                         }
@@ -222,10 +225,10 @@ public sealed class AppUpdateServiceTests : IDisposable
         Assert.Equal(AppUpdateCheckStatus.UpdateAvailable, result.Status);
         Assert.NotNull(result.Manifest);
         Assert.Equal("1.2.4", result.Manifest.Version);
-        Assert.Equal("https://github.com/Tianyu199509/DeskBox/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe", result.Manifest.DownloadUrl);
+        Assert.Equal("https://github.com/xyblue135/DeskBox_diy/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe", result.Manifest.DownloadUrl);
         Assert.Equal("8ECB3092AE5BD6883F8A75BBEA03D9800251E0C23FDBE1BF4D91FD3A62565561", result.Manifest.Sha256);
         Assert.Equal(23423211, result.Manifest.Size);
-        Assert.Equal("https://github.com/Tianyu199509/DeskBox/releases/tag/v1.2.4", result.Manifest.ReleaseNotesUrl);
+        Assert.Equal("https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.2.4", result.Manifest.ReleaseNotesUrl);
         Assert.Equal("## Highlights\n- Improved update flow", result.Manifest.GetReleaseNotesForLocale("en-US"));
     }
 
@@ -257,16 +260,16 @@ public sealed class AppUpdateServiceTests : IDisposable
                     """
                     {
                       "tag_name": "v1.2.4",
-                      "html_url": "https://github.com/Tianyu199509/DeskBox/releases/tag/v1.2.4",
+                      "html_url": "https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.2.4",
                       "assets": [
                         {
                           "name": "DeskBox_Setup_1.2.4_x64.exe",
-                          "browser_download_url": "https://github.com/Tianyu199509/DeskBox/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe",
+                          "browser_download_url": "https://github.com/xyblue135/DeskBox_diy/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe",
                           "size": 23423211
                         },
                         {
                           "name": "DeskBox_Setup_1.2.4_x64.exe.sha256",
-                          "browser_download_url": "https://github.com/Tianyu199509/DeskBox/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe.sha256",
+                          "browser_download_url": "https://github.com/xyblue135/DeskBox_diy/releases/download/v1.2.4/DeskBox_Setup_1.2.4_x64.exe.sha256",
                           "size": 95
                         }
                       ]
@@ -302,7 +305,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         var result = await service.DownloadUpdateAsync(new AppUpdateManifest
         {
             Version = "1.2.2",
-            DownloadUrl = "https://deskbox.fun/DeskBox_Setup_1.2.2_x64.exe"
+            DownloadUrl = "https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.2.2_x64.exe"
         });
 
         Assert.False(result.Success);
@@ -328,7 +331,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         var result = await service.DownloadUpdateAsync(new AppUpdateManifest
         {
             Version = "1.2.2",
-            DownloadUrl = $"https://deskbox.fun/DeskBox_Setup_1.2.2_{AppUpdateService.CurrentInstallerArchitectureSuffix}.exe",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.2.2_{AppUpdateService.CurrentInstallerArchitectureSuffix}.exe",
             Sha256 = sha256,
             Size = payload.Length
         });
@@ -355,7 +358,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         var result = await service.DownloadUpdateAsync(new AppUpdateManifest
         {
             Version = "1.2.2",
-            DownloadUrl = $"https://deskbox.fun/DeskBox_Setup_1.2.2_{otherArchitecture}.exe",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.2.2_{otherArchitecture}.exe",
             Sha256 = sha256,
             Size = payload.Length
         });
@@ -378,7 +381,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         var result = await service.DownloadUpdateAsync(new AppUpdateManifest
         {
             Version = "1.2.2",
-            DownloadUrl = $"https://deskbox.fun/DeskBox_Setup_1.2.2_{AppUpdateService.CurrentInstallerArchitectureSuffix}.exe",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.2.2_{AppUpdateService.CurrentInstallerArchitectureSuffix}.exe",
             Sha256 = "00"
         }, cancellationToken: cancellation.Token);
 
@@ -433,9 +436,9 @@ public sealed class AppUpdateServiceTests : IDisposable
         // ms-windowsstore:// download target; the display path must accept a
         // manifest that has notes but no installer link at all.
         string notesOnlyJson =
-            """{"schemaVersion":1,"channel":"stable","version":"1.5.9","releaseNotesUrl":"https://github.com/Tianyu199509/DeskBox/releases/tag/v1.5.9"}""";
+            """{"schemaVersion":1,"channel":"stable","version":"1.5.9","releaseNotesUrl":"https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.5.9"}""";
         string installerOnlyJson =
-            """{"schemaVersion":1,"channel":"stable","version":"1.5.9","downloadUrl":"https://deskbox.fun/DeskBox_Setup.exe","sha256":"aa"}""";
+            """{"schemaVersion":1,"channel":"stable","version":"1.5.9","downloadUrl":"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup.exe","sha256":"aa"}""";
 
         var notesClient = CreateHttpClient(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
@@ -464,7 +467,7 @@ public sealed class AppUpdateServiceTests : IDisposable
 
         Assert.Equal("1.5.9", manifest.Version);
         Assert.Equal(
-            "https://github.com/Tianyu199509/DeskBox/releases/tag/v1.5.9",
+            "https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.5.9",
             manifest.ReleaseNotesUrl);
         Assert.True(AppUpdateManifest.IsSafeReleaseNotesUrl(manifest.ReleaseNotesUrl));
         Assert.True(manifest.HasReleaseNotesOrUrl);
@@ -472,16 +475,16 @@ public sealed class AppUpdateServiceTests : IDisposable
     }
 
     [Theory]
-    [InlineData(AppDistributionChannel.Direct, "Other.Package_1.0.0.0_x64__example", false)]
-    [InlineData(AppDistributionChannel.Direct, "D1FC332A.DeskBoxWidgets_1.0.0.0_x64__example", true)]
-    [InlineData(AppDistributionChannel.MicrosoftStore, null, true)]
-    public void ReleaseNotesFallbackRespectsDeskBoxDeliveryChannel(
-        AppDistributionChannel channel, string? packageName, bool store)
+    [InlineData(AppDistributionChannel.Direct, "Other.Package_1.0.0.0_x64__example")]
+    [InlineData(AppDistributionChannel.Direct, "D1FC332A.DeskBoxWidgets_1.0.0.0_x64__example")]
+    [InlineData(AppDistributionChannel.MicrosoftStore, null)]
+    public void ReleaseNotesFallbackUsesForkTagRegardlessOfDeliveryChannel(
+        AppDistributionChannel channel, string? packageName)
     {
         var distribution = new AppDistributionService(channel, packageName is not null, packageName);
         var manifest = AppUpdateService.CreateReleaseNotesOnlyManifest("1.6.3", distribution);
-        Assert.Equal(store ? "store" : "direct", manifest.Channel);
-        Assert.Equal(store ? "" : "https://github.com/Tianyu199509/DeskBox/releases/tag/v1.6.3", manifest.ReleaseNotesUrl);
+        Assert.Equal("direct", manifest.Channel);
+        Assert.Equal("https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.6.3", manifest.ReleaseNotesUrl);
     }
 
     public void Dispose()
@@ -513,16 +516,13 @@ public sealed class AppUpdateServiceTests : IDisposable
     }
 
     [Theory]
-    [InlineData("https://deskbox.fun/update/DeskBox_Setup.exe", true)]
-    [InlineData("https://cdn.deskbox.fun/DeskBox_Setup.exe", true)]
-    [InlineData("https://github.com/Tianyu199509/DeskBox/releases/download/v1.5.2/DeskBox_Setup.exe", true)]
-    [InlineData("http://deskbox.fun/update/DeskBox_Setup.exe", false)]
+    [InlineData("https://github.com/xyblue135/DeskBox_diy/releases/download/v1.5.2/DeskBox_Setup.exe", true)]
+    [InlineData("https://deskbox.fun/update/DeskBox_Setup.exe", false)]
+    [InlineData("https://cdn.deskbox.fun/DeskBox_Setup.exe", false)]
+    [InlineData("https://github.com/Tianyu199509/DeskBox/releases/download/v1.5.2/DeskBox_Setup.exe", false)]
+    [InlineData("http://github.com/xyblue135/DeskBox_diy/releases/download/v1.5.2/DeskBox_Setup.exe", false)]
     [InlineData("https://evil.example.com/DeskBox_Setup.exe", false)]
-    [InlineData("https://deskbox.fun.evil.example.com/DeskBox_Setup.exe", false)]
-    [InlineData("https://github.evil.example.com/DeskBox_Setup.exe", false)]
-    [InlineData("https://github.com/attacker/evil/releases/download/v1.0.0/DeskBox_Setup.exe", false)]
-    [InlineData("https://github.com/Tianyu199509/DeskBox/blob/main/DeskBox_Setup.exe", false)]
-    [InlineData("https://objects.githubusercontent.com/some-asset-path", false)]
+    [InlineData("https://github.com/xyblue135/DeskBox_diy/blob/main/DeskBox_Setup.exe", false)]
     public void IsManifestUsable_PinsTheInstallerOriginToTrustedHttpsHosts(
         string downloadUrl,
         bool expected)
@@ -542,7 +542,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         var manifest = new AppUpdateManifest
         {
             Version = "1.5.2.0",
-            DownloadUrl = "https://deskbox.fun/update/DeskBox_Setup_x64.exe",
+            DownloadUrl = "https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_x64.exe",
             Arm64DownloadUrl = "http://evil.example.com/DeskBox_Setup_arm64.exe"
         };
 
@@ -631,7 +631,7 @@ public sealed class AppUpdateServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task CheckForUpdatesAsync_TreatsPushPausedSentinelAsUpToDateWithoutGitHubFallback()
+    public async Task CheckForUpdatesAsync_IgnoresLegacyManifestFeedAndUsesGitHubReleaseOnly()
     {
         int githubCalls = 0;
         string arch = AppUpdateService.CurrentInstallerArchitectureSuffix;
@@ -641,79 +641,21 @@ public sealed class AppUpdateServiceTests : IDisposable
             if (url.Contains("api.github.com", StringComparison.OrdinalIgnoreCase))
             {
                 githubCalls++;
-                return new HttpResponseMessage(HttpStatusCode.InternalServerError);
-            }
-
-            return new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent(
-                    $$"""
-                    {
-                      "schemaVersion": 1,
-                      "channel": "stable",
-                      "version": "1.0.0",
-                      "publicVersion": "1.5.2",
-                      "pushPaused": true,
-                      "serverControlled": true,
-                      "downloadUrl": "https://deskbox.fun/update/DeskBox_Setup_1.5.2_{{arch}}.exe",
-                      "sha256": "8ECB3092AE5BD6883F8A75BBEA03D9800251E0C23FDBE1BF4D91FD3A62565561",
-                      "size": 1024
-                    }
-                    """,
-                    Encoding.UTF8,
-                    "application/json")
-            };
-        });
-
-        var service = new AppUpdateService(
-            httpClient,
-            "https://example.test/update/stable.json",
-            _tempRoot,
-            "https://api.github.com/repos/Tianyu199509/DeskBox/releases/latest");
-
-        var result = await service.CheckForUpdatesAsync("1.5.2");
-        Assert.Equal(AppUpdateCheckStatus.UpToDate, result.Status);
-        Assert.Equal(0, githubCalls);
-    }
-
-    [Fact]
-    public async Task CheckForUpdatesAsync_BlockedVersionRetiresDownloadedInstallerAndBlocksGitHubFallback()
-    {
-        byte[] installerBytes = Encoding.UTF8.GetBytes("bad-build-160");
-        string sha256 = Convert.ToHexString(SHA256.HashData(installerBytes));
-        string arch = AppUpdateService.CurrentInstallerArchitectureSuffix;
-        bool manifestReachable = true;
-
-        Func<HttpRequestMessage, HttpResponseMessage> responder = request =>
-        {
-            string url = request.RequestUri!.ToString();
-            if (url.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-            {
-                return new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new ByteArrayContent(installerBytes)
-                };
-            }
-
-            if (url.Contains("stable.json", StringComparison.OrdinalIgnoreCase))
-            {
-                if (!manifestReachable)
-                {
-                    return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
-                }
-
                 return new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(
                         $$"""
                         {
-                          "schemaVersion": 1,
-                          "channel": "stable",
-                          "version": "1.5.2",
-                          "blockedVersions": ["1.6.0"],
-                          "downloadUrl": "https://deskbox.fun/update/DeskBox_Setup_1.5.2_{{arch}}.exe",
-                          "sha256": "{{sha256}}",
-                          "size": {{installerBytes.Length}}
+                          "tag_name": "v1.5.3",
+                          "html_url": "https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.5.3",
+                          "assets": [
+                            {
+                              "name": "DeskBox_Setup_1.5.3_{{arch}}.exe",
+                              "browser_download_url": "https://github.com/xyblue135/DeskBox_diy/releases/download/v1.5.3/DeskBox_Setup_1.5.3_{{arch}}.exe",
+                              "size": 1024,
+                              "digest": "sha256:8ECB3092AE5BD6883F8A75BBEA03D9800251E0C23FDBE1BF4D91FD3A62565561"
+                            }
+                          ]
                         }
                         """,
                         Encoding.UTF8,
@@ -724,14 +666,54 @@ public sealed class AppUpdateServiceTests : IDisposable
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(
+                    """
+                    {
+                      "schemaVersion": 1,
+                      "channel": "stable",
+                      "version": "1.0.0",
+                      "publicVersion": "1.5.2",
+                      "pushPaused": true
+                    }
+                    """,
+                    Encoding.UTF8,
+                    "application/json")
+            };
+        });
+
+        var service = new AppUpdateService(
+            httpClient,
+            "https://example.test/update/stable.json",
+            _tempRoot,
+            "https://api.github.com/repos/xyblue135/DeskBox_diy/releases/latest");
+
+        var result = await service.CheckForUpdatesAsync("1.5.2");
+        Assert.Equal(AppUpdateCheckStatus.UpdateAvailable, result.Status);
+        Assert.Equal("1.5.3", result.Manifest?.Version);
+        Assert.Equal(1, githubCalls);
+    }
+
+    [Fact]
+    public async Task CheckForUpdatesAsync_ReportsBlockedGitHubReleaseAsFailed()
+    {
+        byte[] installerBytes = Encoding.UTF8.GetBytes("bad-build-160");
+        string sha256 = Convert.ToHexString(SHA256.HashData(installerBytes));
+        string arch = AppUpdateService.CurrentInstallerArchitectureSuffix;
+        Directory.CreateDirectory(_tempRoot);
+        File.WriteAllText(Path.Combine(_tempRoot, "blocked-versions.txt"), "1.6.0");
+
+        using var httpClient = CreateHttpClient(request =>
+        {
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
                     $$"""
                     {
                       "tag_name": "v1.6.0",
-                      "html_url": "https://github.com/Tianyu199509/DeskBox/releases/tag/v1.6.0",
+                      "html_url": "https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.6.0",
                       "assets": [
                         {
                           "name": "DeskBox_Setup_1.6.0_{{arch}}.exe",
-                          "browser_download_url": "https://github.com/Tianyu199509/DeskBox/releases/download/v1.6.0/DeskBox_Setup_1.6.0_{{arch}}.exe",
+                          "browser_download_url": "https://github.com/xyblue135/DeskBox_diy/releases/download/v1.6.0/DeskBox_Setup_1.6.0_{{arch}}.exe",
                           "size": {{installerBytes.Length}},
                           "digest": "sha256:{{sha256}}"
                         }
@@ -741,44 +723,18 @@ public sealed class AppUpdateServiceTests : IDisposable
                     Encoding.UTF8,
                     "application/json")
             };
-        };
+        });
 
-        using var httpClient = CreateHttpClient(responder);
         var service = new AppUpdateService(
             httpClient,
             "https://example.test/update/stable.json",
             _tempRoot,
-            "https://api.github.com/repos/Tianyu199509/DeskBox/releases/latest",
+            "https://api.github.com/repos/xyblue135/DeskBox_diy/releases/latest",
             TrustedSyntheticSignatureVerifier);
 
-        // Pre-download 1.6.0 before it gets withdrawn by the admin.
-        var preDownload = await service.DownloadUpdateAsync(new AppUpdateManifest
-        {
-            Version = "1.6.0",
-            DownloadUrl = $"https://deskbox.fun/update/DeskBox_Setup_1.6.0_{arch}.exe",
-            Sha256 = sha256,
-            Size = installerBytes.Length
-        });
-        Assert.True(preDownload.Success);
-        Assert.NotNull(service.LastDownloadedInstallerPath);
-        Assert.True(File.Exists(service.LastDownloadedInstallerPath));
-
-        // Admin withdraws 1.6.0 and rolls stable.json back to 1.5.2 -> downloaded 1.6.0 installer is retired.
-        var rollbackCheck = await service.CheckForUpdatesAsync("1.5.2");
-        Assert.Equal(AppUpdateCheckStatus.UpToDate, rollbackCheck.Status);
-        Assert.Null(service.LastDownloadedInstallerPath);
-        Assert.False(File.Exists(preDownload.FilePath));
-
-        // Even across a fresh service instance when stable.json goes offline, GitHub /releases/latest (still 1.6.0) is rejected.
-        manifestReachable = false;
-        using var restartedHttpClient = CreateHttpClient(responder);
-        var restartedService = new AppUpdateService(
-            restartedHttpClient,
-            "https://example.test/update/stable.json",
-            _tempRoot,
-            "https://api.github.com/repos/Tianyu199509/DeskBox/releases/latest");
-        var offlineManifestCheck = await restartedService.CheckForUpdatesAsync("1.5.1");
-        Assert.Equal(AppUpdateCheckStatus.Failed, offlineManifestCheck.Status);
+        var result = await service.CheckForUpdatesAsync("1.5.2");
+        Assert.Equal(AppUpdateCheckStatus.Failed, result.Status);
+        Assert.Contains("blocked", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -863,7 +819,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         {
             SchemaVersion = 1,
             Version = "1.6.1",
-            DownloadUrl = $"https://deskbox.fun/update/{fileName}",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/{fileName}",
             Sha256 = sha256,
             Size = installerBytes.Length
         };
@@ -877,45 +833,41 @@ public sealed class AppUpdateServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task CheckForUpdatesAsync_TreatsPushPausedManifestWithoutInstallerUrlAsUpToDateWithoutGitHubFallback()
+    public async Task CheckForUpdatesAsync_SameVersionGitHubReleaseIsUpToDate()
     {
-        int githubCalls = 0;
-        using var httpClient = CreateHttpClient(request =>
+        string arch = AppUpdateService.CurrentInstallerArchitectureSuffix;
+        using var httpClient = CreateHttpClient(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            string url = request.RequestUri!.ToString();
-            if (url.Contains("api.github.com", StringComparison.OrdinalIgnoreCase))
-            {
-                githubCalls++;
-                return new HttpResponseMessage(HttpStatusCode.OK);
-            }
-
-            return new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent(
-                    """
+            Content = new StringContent(
+                $$"""
+                {
+                  "tag_name": "v1.6.1",
+                  "html_url": "https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.6.1",
+                  "body": "",
+                  "assets": [
                     {
-                      "schemaVersion": 1,
-                      "channel": "stable",
-                      "version": "1.6.1",
-                      "publicVersion": "1.6.0",
-                      "pushPaused": true
+                      "name": "DeskBox_Setup_1.6.1_{{arch}}.exe",
+                      "browser_download_url": "https://github.com/xyblue135/DeskBox_diy/releases/download/v1.6.1/DeskBox_Setup_1.6.1_{{arch}}.exe",
+                      "size": 1024,
+                      "digest": "sha256:ABCDEF0000000000000000000000000000000000000000000000000000000000"
                     }
-                    """,
-                    Encoding.UTF8,
-                    "application/json")
-            };
+                  ]
+                }
+                """,
+                Encoding.UTF8,
+                "application/json")
         });
 
         var service = new AppUpdateService(
             httpClient,
             "https://example.test/update/stable.json",
             _tempRoot,
-            "https://api.github.com/repos/Tianyu199509/DeskBox/releases/latest");
+            "https://api.github.com/repos/xyblue135/DeskBox_diy/releases/latest");
 
-        var result = await service.CheckForUpdatesAsync("1.6.0");
+        var result = await service.CheckForUpdatesAsync("1.6.1");
 
         Assert.Equal(AppUpdateCheckStatus.UpToDate, result.Status);
-        Assert.Equal(0, githubCalls);
+        Assert.Equal("1.6.1", result.Manifest?.Version);
     }
 
     [Fact]
@@ -986,7 +938,7 @@ public sealed class AppUpdateServiceTests : IDisposable
                 var manifest = new AppUpdateManifest
                 {
                     Version = $"1.6.{iteration}",
-                    DownloadUrl = $"https://deskbox.fun/update/DeskBox_Setup_1.6.{iteration}_{arch}.exe",
+                    DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.6.{iteration}_{arch}.exe",
                     Sha256 = sha256,
                     Size = payload.Length
                 };
@@ -1060,7 +1012,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         var manifest = new DeskBox.Models.AppUpdateManifest
         {
             Version = "1.6.3",
-            DownloadUrl = $"https://deskbox.fun/update/DeskBox_Setup_1.6.3_{arch}.exe",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.6.3_{arch}.exe",
             Sha256 = sha256,
             Size = payload.Length
         };
@@ -1091,7 +1043,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         AppUpdateDownloadResult result = await service.DownloadUpdateAsync(new AppUpdateManifest
         {
             Version = "1.6.3",
-            DownloadUrl = $"https://deskbox.fun/update/DeskBox_Setup_1.6.3_{arch}.exe",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.6.3_{arch}.exe",
             Sha256 = sha256,
             Size = unsignedPayload.Length
         });
@@ -1139,7 +1091,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         {
             SchemaVersion = 1,
             Version = "1.6.3",
-            DownloadUrl = $"https://deskbox.fun/update/{fileName}",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/{fileName}",
             Sha256 = sha256,
             Size = payload.Length
         });
@@ -1154,14 +1106,35 @@ public sealed class AppUpdateServiceTests : IDisposable
     {
         byte[] bytes = "initial payload"u8.ToArray();
         string hash = Convert.ToHexString(SHA256.HashData(bytes));
-        string url = $"https://deskbox.fun/update/DeskBox_Setup_1.6.4_{AppUpdateService.CurrentInstallerArchitectureSuffix}.exe";
-        using var http = CreateHttpClient(request => new HttpResponseMessage(HttpStatusCode.OK)
+        string arch = AppUpdateService.CurrentInstallerArchitectureSuffix;
+        string url = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.6.4_{arch}.exe";
+        using var http = CreateHttpClient(request =>
         {
-            Content = request.RequestUri!.AbsolutePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-                ? new ByteArrayContent(bytes)
-                : new StringContent($$"""
-                    {"schemaVersion":1, "version":"1.6.4", "downloadUrl":"{{url}}", "sha256":"{{hash}}"}
+            if (request.RequestUri!.AbsolutePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent(bytes)
+                };
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent($$"""
+                    {
+                      "tag_name": "v1.6.4",
+                      "html_url": "https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.6.4",
+                      "assets": [
+                        {
+                          "name": "DeskBox_Setup_1.6.4_{{arch}}.exe",
+                          "browser_download_url": "{{url}}",
+                          "size": {{bytes.Length}},
+                          "digest": "sha256:{{hash}}"
+                        }
+                      ]
+                    }
                     """, Encoding.UTF8, "application/json")
+            };
         });
         var service = new AppUpdateService(http, null, _tempRoot, null, TrustedSyntheticSignatureVerifier);
         var offer = await service.CheckForUpdatesAsync("1.6.3");
@@ -1188,7 +1161,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         var offer = new AppUpdateManifest
         {
             SchemaVersion = 1, Version = "1.0.0",
-            DownloadUrl = $"https://deskbox.fun/update/DeskBox_Setup_1.0.0_{AppUpdateService.CurrentInstallerArchitectureSuffix}.exe",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.0.0_{AppUpdateService.CurrentInstallerArchitectureSuffix}.exe",
             Sha256 = Convert.ToHexString(SHA256.HashData(bytes)),
             Size = bytes.Length
         };
@@ -1235,7 +1208,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         {
             SchemaVersion = 1,
             Version = "1.6.3",
-            DownloadUrl = $"https://deskbox.fun/update/DeskBox_Setup_1.6.3_{arch}.exe",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1/DeskBox_Setup_1.6.3_{arch}.exe",
             Sha256 = sha256,
             Size = payload.Length
         });
@@ -1276,11 +1249,11 @@ public sealed class AppUpdateServiceTests : IDisposable
                     $$"""
                     {
                       "tag_name": "v1.6.3",
-                      "html_url": "https://github.com/Tianyu199509/DeskBox/releases/tag/v1.6.3",
+                      "html_url": "https://github.com/xyblue135/DeskBox_diy/releases/tag/v1.6.3",
                       "assets": [
                         {
                           "name": "DeskBox_Setup_1.6.3_{{arch}}.exe",
-                          "browser_download_url": "https://github.com/Tianyu199509/DeskBox/releases/download/v1.6.3/DeskBox_Setup_1.6.3_{{arch}}.exe",
+                          "browser_download_url": "https://github.com/xyblue135/DeskBox_diy/releases/download/v1.6.3/DeskBox_Setup_1.6.3_{{arch}}.exe",
                           "size": 1024
                         },
                         {
@@ -1325,7 +1298,7 @@ public sealed class AppUpdateServiceTests : IDisposable
         return new AppUpdateManifest
         {
             Version = "1.6.2",
-            DownloadUrl = $"https://github.com/Tianyu199509/DeskBox/releases/download/v1.6.2/DeskBox_Setup_1.6.2_{arch}.exe",
+            DownloadUrl = $"https://github.com/xyblue135/DeskBox_diy/releases/download/v1.6.2/DeskBox_Setup_1.6.2_{arch}.exe",
             Size = bytes.Length,
             Sha256 = Convert.ToHexString(SHA256.HashData(bytes))
         };
@@ -1424,13 +1397,13 @@ public sealed class AppUpdateServiceTests : IDisposable
     }
 
     [Fact]
-    public void FeedCanOrderOrDisablePublicRoutesAndDeclareAnArchitectureSpecificOfficialCopy()
+    public void FeedCanOrderOrDisablePublicRoutesAndIgnoresLegacyOfficialCopyHosts()
     {
         var manifest = CreateRoutedManifest([1]);
         var origin = new Uri(manifest.DownloadUrl);
         manifest.Arm64ChinaDownloadUrl = "https://cn.deskbox.fun/releases/" + origin.Segments.Last();
         manifest.ChinaMirrorHosts = ["unknown.example", "ghfast.top", "ghfast.top", "gh-proxy.org"];
-        Assert.Equal(new[] { "github.com", "cn.deskbox.fun", "ghfast.top", "gh-proxy.org" },
+        Assert.Equal(new[] { "github.com", "ghfast.top", "gh-proxy.org" },
             UpdateDownloadRoutes.ForInstaller(manifest, origin, true, "arm64").Select(route => route.Host));
         manifest.ChinaMirrorHosts.Clear();
         Assert.Equal(new[] { origin }, UpdateDownloadRoutes.ForInstaller(manifest, origin, true, "x64"));

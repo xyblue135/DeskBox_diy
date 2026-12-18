@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text;
 using DeskBox.Helpers;
 using DeskBox.Services;
@@ -40,7 +40,7 @@ public sealed class WindowsLocationFallbackTests
         var enResult = await WindowsLocationHelper.ResolveIpLocationCoreAsync(httpClient, enLoc);
 
         Assert.NotNull(enResult);
-        Assert.Equal("Beijing", enResult.Value.Name);
+        Assert.Equal("北京", enResult.Value.Name);
         Uri secondRunRequest = Assert.Single(handler.RecordedUris);
         Assert.Equal(Uri.UriSchemeHttps, secondRunRequest.Scheme);
         Assert.NotEqual("ip-api.com", secondRunRequest.Host);
@@ -107,7 +107,7 @@ public sealed class WindowsLocationFallbackTests
         Assert.NotNull(fallbackFromTimeout);
         Assert.Equal(31.2304, fallbackFromTimeout.Value.Lat, precision: 4);
         Assert.Equal(121.4737, fallbackFromTimeout.Value.Lon, precision: 4);
-        Assert.Equal("Shanghai", fallbackFromTimeout.Value.Name);
+        Assert.Equal("上海", fallbackFromTimeout.Value.Name);
         Assert.Equal(2, timeoutHandler.RecordedUris.Count);
         Assert.Equal("api.ip.sb", timeoutHandler.RecordedUris[0].Host);
         Assert.Equal("ipapi.co", timeoutHandler.RecordedUris[1].Host);
@@ -167,7 +167,7 @@ public sealed class WindowsLocationFallbackTests
             lon: -68.3030,
             rawName: null,
             enLoc);
-        Assert.Equal("Current Location", fallbackEn);
+        Assert.Equal("当前位置", fallbackEn);
     }
 
     private static HttpResponseMessage JsonResponse(string json) =>

@@ -1,4 +1,4 @@
-namespace DeskBox.Tests;
+﻿namespace DeskBox.Tests;
 
 /// <summary>
 /// Opens must stay diagnosable and observation-only when the machine's Shell
@@ -77,12 +77,9 @@ public sealed class OpenFileResilienceContractTests
     [Fact]
     public void OpenItemBusyCopy_KeepsTheShellRecoveryHint()
     {
-        string en = File.ReadAllText(GetRepoFile(
-            "src/DeskBox/Strings/en-US.json"));
         string zh = File.ReadAllText(GetRepoFile(
             "src/DeskBox/Strings/zh-CN.json"));
 
-        Assert.Contains("restarting File Explorer restores it", en, StringComparison.Ordinal);
         Assert.Contains("重启资源管理器即可恢复", zh, StringComparison.Ordinal);
     }
 

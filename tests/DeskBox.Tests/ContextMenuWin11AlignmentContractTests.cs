@@ -1,4 +1,4 @@
-namespace DeskBox.Tests;
+﻿namespace DeskBox.Tests;
 
 /// <summary>
 /// Pins the Windows 11-aligned context menu shape: naming keys, item
@@ -368,7 +368,7 @@ public sealed class ContextMenuWin11AlignmentContractTests
     {
         string stringsDir = TestPaths.FromRepository("src/DeskBox/Strings");
         string[] files = Directory.GetFiles(stringsDir, "*.json");
-        Assert.True(files.Length >= 12, "expected the full language set");
+        Assert.True(files.Length == 1, "expected the zh-CN language file only");
 
         string[] newKeys =
         [

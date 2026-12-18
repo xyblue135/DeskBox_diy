@@ -1,4 +1,4 @@
-using DeskBox.Contracts;
+﻿using DeskBox.Contracts;
 using DeskBox.Features.Weather;
 using DeskBox.Models;
 using DeskBox.Services;
@@ -612,7 +612,7 @@ public sealed class WeatherWidgetViewModelTests
         Assert.Equal("3° – 7°", vm.ConditionsSubtitle);
         Assert.Contains(vm.TodayRange, vm.ConditionsTooltip);
         Assert.Contains("87%", vm.ConditionsTooltip);
-        Assert.Contains("umbrella", vm.ConditionsTooltip);
+        Assert.Contains("带伞", vm.ConditionsTooltip);
 
         data.IsStale = true;
         vm.ApplyWeatherData(data);
@@ -691,7 +691,7 @@ public sealed class WeatherWidgetViewModelTests
         };
         string text = model.BuildOutlook(data, now, out bool isRange);
         Assert.False(isRange);
-        Assert.Contains("umbrella", text);
+        Assert.Contains("带伞", text);
         Assert.Contains("1:00", text);
         Assert.Contains("78%", text);
         data.IsStale = true;
@@ -721,7 +721,7 @@ public sealed class WeatherWidgetViewModelTests
         };
         Assert.Contains("8°C", model.BuildOutlook(data, now, out _));
         data.Daily.TemperatureMax[1] = 15;
-        Assert.Contains("UV", model.BuildOutlook(data, now, out _));
+        Assert.Contains("紫外线", model.BuildOutlook(data, now, out _));
         Assert.Contains("16°C", model.BuildOutlook(data, now.AddHours(8), out _));
         Assert.Empty(model.BuildOutlook(data, now.AddDays(1), out _));
     }

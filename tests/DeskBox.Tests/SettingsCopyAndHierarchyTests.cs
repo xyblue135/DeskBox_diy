@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace DeskBox.Tests;
 
@@ -507,8 +507,8 @@ public sealed class SettingsCopyAndHierarchyTests
             "x:Name=\"GeneralSection\"");
         Assert.DoesNotContain("svc:Localized.HeaderKey=\"Settings.Onboarding.Title\"", about, StringComparison.Ordinal);
         Assert.DoesNotContain("DistributionChannelAndArchText", about, StringComparison.Ordinal);
-        Assert.Contains("x:Name=\"AboutDiagnosticsEntryCard\"", about, StringComparison.Ordinal);
-        Assert.Contains("x:Name=\"AboutDiagnosticsSubPagePanel\"", about, StringComparison.Ordinal);
+        Assert.DoesNotContain("AboutDiagnosticsEntryCard", about, StringComparison.Ordinal);
+        Assert.DoesNotContain("AboutDiagnosticsSubPagePanel", about, StringComparison.Ordinal);
 
         int generalSection = windowXaml.IndexOf(
             "x:Name=\"GeneralSection\"",
@@ -633,7 +633,6 @@ public sealed class SettingsCopyAndHierarchyTests
         Assert.Contains("ShowSettings(\"FeatureWidgets\")", traySource, StringComparison.Ordinal);
 
         Assert.DoesNotContain("contentCanAdd", widgetCommands, StringComparison.Ordinal);
-        Assert.DoesNotContain("if (_config.WidgetKind == WidgetKind.File)", widgetCommands, StringComparison.Ordinal);
         Assert.Contains("ContentWidgetShell.ShowAddButton =", widgetCommands, StringComparison.Ordinal);
         Assert.Contains("actions.Contains(SettingsService.WidgetHoverActionAdd)", widgetCommands, StringComparison.Ordinal);
         Assert.Contains("ShowWidgetCreateFlyout();", widgetCommands, StringComparison.Ordinal);

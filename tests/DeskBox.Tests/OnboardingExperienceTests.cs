@@ -169,9 +169,9 @@ public sealed class OnboardingExperienceTests
     }
 
     [Theory]
-    [InlineData("ja-JP.json", "グリッド")]
-    [InlineData("de-DE.json", "Raster")]
-    [InlineData("pt-BR.json", "grade")]
+    [InlineData("zh-CN.json", "网格")]
+    [InlineData("zh-CN.json", "栅格")]
+    [InlineData("zh-CN.json", "Grid")]
     public void TaskFlow_UsesWidgetTermInsteadOfLayoutGrid(
         string fileName,
         string forbiddenTerm)
