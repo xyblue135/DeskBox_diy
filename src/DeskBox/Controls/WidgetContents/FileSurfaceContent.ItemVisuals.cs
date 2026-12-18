@@ -3762,7 +3762,8 @@ public sealed partial class FileSurfaceContent
             item?.IsCut == true,
             isDropTarget: state == FileItemSurfaceVisualState.DropTarget,
             isWindowFocused: IsSurfaceWindowKeyboardFocused(),
-            isDeemphasized: ViewModel.IsPathDeemphasized(item?.Path));
+            isDeemphasized: ViewModel.IsPathDeemphasized(item?.Path),
+            deemphasizedOpacity: ViewModel.DeemphasizedOpacity);
     }
 
     private void ApplyStackSurfaceVisual(

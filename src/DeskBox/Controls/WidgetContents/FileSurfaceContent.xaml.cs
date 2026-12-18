@@ -719,6 +719,15 @@ public sealed partial class FileSurfaceContent :
             UpdateItemSurfaceVisualsForView(GetMainItemsView());
         }
 
+        if (IsLoaded)
+        {
+            // A group member that was parked (or re-activated after the
+            // desktop layer lost foreground) can come back with fully opaque
+            // tiles even though its low-key state is still stored on the
+            // config; re-assert it on every activation.
+            RefreshDeemphasizedPresentationOnLifecycle();
+        }
+
         if (_isWindowRevealCompleted)
         {
             QueueDiskReconciliationIfStale("activated");
@@ -744,6 +753,7 @@ public sealed partial class FileSurfaceContent :
         // release dropped while parked come back through this heal instead
         // of waiting for a folder refresh.
         ViewModel.HealReleasedItemIconsIfIdle();
+        RefreshDeemphasizedPresentationOnLifecycle();
     }
 
     internal void OnDeactivated()

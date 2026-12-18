@@ -901,11 +901,40 @@ public sealed partial class ContentWidgetWindow
             deemphasizeBox.Click += (_, _) =>
             {
                 bool enabled = !WidgetDeemphasizeSettings.IsBoxDeemphasized(_config);
-                WidgetDeemphasizeSettings.SetBoxDeemphasized(_config, enabled);
-                SettingsService.UpdateWidget(_config);
+                // Merged members share one window; "整盒低调显示" dims every
+                // member of the group, so switching tabs keeps the low-key
+                // presentation instead of only the active member.
+                List<WidgetConfig> targets = [_config];
+                AppSettings appSettings = SettingsService.Settings;
+                WidgetGroupConfig? group = WidgetGroupSettings.FindByMember(
+                    appSettings, _config.Id);
+                if (group is not null)
+                {
+                    foreach (string memberId in group.MemberIds)
+                    {
+                        if (string.Equals(memberId, _config.Id, StringComparison.Ordinal))
+                        {
+                            continue;
+                        }
+
+                        WidgetConfig? member = appSettings.Widgets.FirstOrDefault(
+                            widget => string.Equals(widget.Id, memberId, StringComparison.Ordinal));
+                        if (member is not null)
+                        {
+                            targets.Add(member);
+                        }
+                    }
+                }
+
+                foreach (WidgetConfig target in targets)
+                {
+                    WidgetDeemphasizeSettings.SetBoxDeemphasized(target, enabled);
+                }
+
+                SettingsService.UpdateWidgetsBatch(targets);
                 if (CurrentContent is FileWidgetContentAdapter fileAdapter)
                 {
-                    fileAdapter.Surface?.RefreshDeemphasizedPresentation();
+                    fileAdapter.RefreshDeemphasizedPresentation();
                 }
             };
             flyout.Items.Add(deemphasizeBox);

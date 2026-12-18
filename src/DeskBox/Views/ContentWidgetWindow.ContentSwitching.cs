@@ -113,6 +113,10 @@ public sealed partial class ContentWidgetWindow
         if (content is FileWidgetContentAdapter fileAdapter)
         {
             fileAdapter.HostHasActiveShellDragWindowProbe = () => HasActiveNativeShellDragWindow;
+            // A cached member's appearance pass is version-deduplicated, and
+            // a re-attached tile may have been reset to fully opaque while it
+            // was parked; re-assert the incoming member's low-key state.
+            fileAdapter.RefreshDeemphasizedPresentation();
         }
         AttachCompactPresentationSource(content);
         AttachFeedbackSource(content);

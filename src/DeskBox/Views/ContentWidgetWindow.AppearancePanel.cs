@@ -99,6 +99,11 @@ public sealed partial class ContentWidgetWindow
             () => PickImage(RunWidgetBackgroundImagePickAsync, AppearancePage.Background));
         var icon = panel.AddPage(T("QuickSettings.TitleIcon"), "\uECA5", IconEditor);
         panel.AddPage(T("Settings.Caption.Title"), "\uE8D2", () => BuildTitleStylePage(menuLocalization, panel));
+        if (_config.WidgetKind == WidgetKind.File)
+        {
+            panel.AddPage(T("Widget.Deemphasize.Title"), "\uE793",
+                () => BuildDeemphasizeStylePage(menuLocalization, panel));
+        }
         var background = panel.AddPage(T("QuickSettings.Background"), "\uEB9F", BackgroundEditor);
         if (start == AppearancePage.TitleIcon) panel.ShowDetail(icon, IconEditor());
         if (start == AppearancePage.Background) panel.ShowDetail(background, BackgroundEditor());

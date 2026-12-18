@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using DeskBox.Models;
 
@@ -10,6 +11,9 @@ namespace DeskBox.Services;
 /// <item><c>DeemphasizeBox</c>: <c>"true"</c> dims every item in the widget.</item>
 /// <item><c>DeemphasizedPaths</c>: JSON string array of normalized item paths
 /// dimmed individually via the item context menu.</item>
+/// <item><c>DeemphasizeOpacity</c>: optional invariant-culture opacity value
+/// (for example <c>"0.38"</c>) overriding the built-in
+/// <see cref="DefaultOpacity"/> for this widget.</item>
 /// </list>
 /// The renderer only lowers opacity, so the state works on every file-surface
 /// view (icons, list, stack popover, desktop/overlay) without XAML changes.
@@ -18,6 +22,56 @@ public static class WidgetDeemphasizeSettings
 {
     public const string BoxMetadataKey = "DeemphasizeBox";
     public const string PathsMetadataKey = "DeemphasizedPaths";
+    public const string OpacityMetadataKey = "DeemphasizeOpacity";
+
+    /// <summary>Opacity applied when a widget has no explicit override.</summary>
+    public const double DefaultOpacity = 0.38;
+
+    /// <summary>Range accepted for the adjustable low-key opacity.</summary>
+    public const double MinimumOpacity = 0.05;
+    public const double MaximumOpacity = 0.90;
+
+    /// <summary>
+    /// Resolves the opacity used to render low-key items in this widget:
+    /// the stored override when valid, otherwise <see cref="DefaultOpacity"/>.
+    /// </summary>
+    public static double GetOpacity(WidgetConfig? config)
+    {
+        if (config?.Metadata is { } metadata &&
+            metadata.TryGetValue(OpacityMetadataKey, out string? raw) &&
+            double.TryParse(
+                raw,
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out double value) &&
+            double.IsFinite(value))
+        {
+            return Math.Clamp(value, MinimumOpacity, MaximumOpacity);
+        }
+
+        return DefaultOpacity;
+    }
+
+    /// <summary>
+    /// Stores the per-widget low-key opacity override. Null (or a
+    /// non-finite value) removes the key so the widget follows
+    /// <see cref="DefaultOpacity"/> again.
+    /// </summary>
+    public static void SetOpacityOverride(WidgetConfig config, double? opacity)
+    {
+        config.Metadata ??= [];
+        if (opacity is double value && double.IsFinite(value))
+        {
+            double clamped = Math.Clamp(value, MinimumOpacity, MaximumOpacity);
+            config.Metadata[OpacityMetadataKey] = clamped.ToString(
+                "0.###",
+                CultureInfo.InvariantCulture);
+        }
+        else
+        {
+            config.Metadata.Remove(OpacityMetadataKey);
+        }
+    }
 
     public static bool IsBoxDeemphasized(WidgetConfig? config)
     {

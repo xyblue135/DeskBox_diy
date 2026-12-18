@@ -11,6 +11,10 @@ public sealed partial class WidgetViewModel
     public bool IsPathDeemphasized(string? path) =>
         WidgetDeemphasizeSettings.IsItemDeemphasized(Config, path);
 
+    /// <summary>Opacity used to render low-key (deemphasized) items of this widget.</summary>
+    public double DeemphasizedOpacity =>
+        WidgetDeemphasizeSettings.GetOpacity(Config);
+
     public bool IsItemDeemphasized(WidgetItem? item) =>
         item is not null && IsPathDeemphasized(item.Path);
 

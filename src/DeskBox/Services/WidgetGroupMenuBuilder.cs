@@ -64,6 +64,42 @@ internal static class WidgetGroupMenuBuilder
         groupControlMenu.Items.Add(WidgetMenuPanels.Link(localizationService.T("Widget.Group.Control"),
             "\uE713", () => openNext(CreateSettings(config.Id, group.GroupId, widgetManager, localizationService))));
 
+        string[] memberIds = group.Members
+            .Select(static member => member.WidgetId)
+            .ToArray();
+        int memberIndex = Array.IndexOf(memberIds, config.Id);
+        if (memberIndex >= 0)
+        {
+            var moveUp = new MenuFlyoutItem
+            {
+                Text = localizationService.T("Widget.Stack.MoveUp"),
+                Icon = new FontIcon { Glyph = "\uE74A" },
+                IsEnabled = memberIndex > 0
+            };
+            moveUp.Click += async (_, _) => await TryExecuteAsync(
+                () => widgetManager.ReorderWidgetGroupMemberAsync(
+                    config.Id,
+                    memberIds[memberIndex - 1],
+                    group.GroupId,
+                    memberIds),
+                $"reorder-up member={config.Id} target={memberIds[memberIndex - 1]}");
+            var moveDown = new MenuFlyoutItem
+            {
+                Text = localizationService.T("Widget.Stack.MoveDown"),
+                Icon = new FontIcon { Glyph = "\uE74B" },
+                IsEnabled = memberIndex < memberIds.Length - 1
+            };
+            moveDown.Click += async (_, _) => await TryExecuteAsync(
+                () => widgetManager.ReorderWidgetGroupMemberAsync(
+                    config.Id,
+                    memberIds[memberIndex + 1],
+                    group.GroupId,
+                    memberIds),
+                $"reorder-down member={config.Id} target={memberIds[memberIndex + 1]}");
+            groupControlMenu.Items.Add(moveUp);
+            groupControlMenu.Items.Add(moveDown);
+        }
+
         var dissolveItem = new MenuFlyoutItem
         {
             Text = localizationService.T("Widget.Group.Dissolve"),

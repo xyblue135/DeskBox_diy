@@ -299,6 +299,17 @@ public sealed class FileWidgetContentAdapter :
         Surface?.OnDeactivated();
     }
 
+    /// <summary>
+    /// Re-asserts low-key (deemphasized) opacity on the live leaf after the
+    /// state or its opacity changed (group member switch, menu toggle,
+    /// opacity slider). A hibernated adapter has no realized tiles; the next
+    /// materialization reads the same state for every tile it builds.
+    /// </summary>
+    internal void RefreshDeemphasizedPresentation()
+    {
+        Surface?.RefreshDeemphasizedPresentationOnLifecycle();
+    }
+
     public override void OnWindowVisibilityChanged(bool visible)
     {
         _isWindowVisible = visible;

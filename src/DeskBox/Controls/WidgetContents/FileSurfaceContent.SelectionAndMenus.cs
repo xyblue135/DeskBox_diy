@@ -636,7 +636,7 @@ public sealed partial class FileSurfaceContent
                 }
 
                 ViewModel.ToggleItemDeemphasized(deemphasizeTarget);
-                UpdateItemSurfaceVisuals();
+                RefreshDeemphasizedPresentation();
             };
             commands.Add(deemphasizeItem);
         }

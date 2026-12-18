@@ -35,7 +35,7 @@ public sealed class FileItemSurfaceStyleCache
     // staying in the same language as the marquee selection rectangle.
     private static readonly Thickness SelectedBorderThickness = new(1);
 
-    /// <summary>Opacity applied to items marked low-key (低调显示).</summary>
+    /// <summary>Default opacity applied to items marked low-key (低调显示).</summary>
     public const double DeemphasizedOpacity = 0.38;
 
     public void Apply(
@@ -46,7 +46,8 @@ public sealed class FileItemSurfaceStyleCache
         bool isCut,
         bool isDropTarget = false,
         bool isWindowFocused = true,
-        bool isDeemphasized = false)
+        bool isDeemphasized = false,
+        double deemphasizedOpacity = DeemphasizedOpacity)
     {
         bool dark = theme == ElementTheme.Dark;
         EnsureBrushes(dark);
@@ -81,7 +82,11 @@ public sealed class FileItemSurfaceStyleCache
         // selections.
         border.BorderThickness = SelectedBorderThickness;
         border.BorderBrush = isSelected && isWindowFocused ? _selectedBorderBrush : _normalBorderBrush;
-        border.Opacity = isCut ? 0.58 : isDeemphasized ? DeemphasizedOpacity : 1.0;
+        border.Opacity = isCut
+            ? 0.58
+            : isDeemphasized && double.IsFinite(deemphasizedOpacity)
+                ? Math.Clamp(deemphasizedOpacity, 0, 1)
+                : 1.0;
     }
 
     private void EnsureBrushes(bool isDark)
