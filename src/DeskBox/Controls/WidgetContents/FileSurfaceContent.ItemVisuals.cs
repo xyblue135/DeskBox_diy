@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 using DeskBox.Controls;
 using DeskBox.Contracts;
@@ -3761,7 +3761,8 @@ public sealed partial class FileSurfaceContent
             isSelected,
             item?.IsCut == true,
             isDropTarget: state == FileItemSurfaceVisualState.DropTarget,
-            isWindowFocused: IsSurfaceWindowKeyboardFocused());
+            isWindowFocused: IsSurfaceWindowKeyboardFocused(),
+            isDeemphasized: ViewModel.IsPathDeemphasized(item?.Path));
     }
 
     private void ApplyStackSurfaceVisual(

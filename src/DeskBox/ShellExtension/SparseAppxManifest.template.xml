@@ -12,7 +12,7 @@
 
   <Identity
     Name="TianyuZhu.DeskBox.Shell"
-    Publisher="CN=Tianyu Zhu, O=Tianyu Zhu, L=Wuhan, S=Hubei, C=CN"
+    Publisher="__PUBLISHER__"
     Version="__VERSION__"
     ProcessorArchitecture="__ARCH__" />
 

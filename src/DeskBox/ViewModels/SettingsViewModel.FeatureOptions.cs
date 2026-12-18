@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Collections.ObjectModel;
 using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -17,21 +17,7 @@ public partial class SettingsViewModel
 {
     public string[] AvailableLanguages { get; } =
     [
-        SettingsService.LanguageSystem,
-        SettingsService.LanguageChinese,
-        SettingsService.LanguageChineseTraditional,
-        SettingsService.LanguageEnglish,
-        LocalizationService.LanguageJapanese,
-        LocalizationService.LanguageGerman,
-        LocalizationService.LanguagePortuguese,
-        LocalizationService.LanguageHindi,
-        LocalizationService.LanguageSpanish,
-        LocalizationService.LanguageFrench,
-        LocalizationService.LanguageArabic,
-        LocalizationService.LanguageBengali,
-        LocalizationService.LanguageRussian,
-        SettingsService.LanguageKorean,
-        SettingsService.LanguageTurkish
+        SettingsService.LanguageChinese
     ];
     public string[] AvailableLanguageDisplayNames => _cachedLanguageDisplayNames ??= AvailableLanguages.Select(_localizationService.GetLanguageDisplayName).ToArray();
 

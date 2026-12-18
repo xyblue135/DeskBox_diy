@@ -335,6 +335,7 @@ public static class JumpListService
     {
         if (activatorClsid == Guid.Empty ||
             DeskBoxDataPathService.Current.IsDevelopmentRoot ||
+            DeskBoxDataPathService.Current.IsPortableMode ||
             AppDistributionService.Current.IsStorePackageIdentity)
         {
             return;

@@ -1,4 +1,4 @@
-using DeskBox.Helpers;
+﻿using DeskBox.Helpers;
 using DeskBox.Platform;
 using DeskBox.Services;
 using DeskBox.ViewModels;
@@ -19,110 +19,6 @@ public sealed partial class SettingsWindow
     private async void ResyncRuntimeStateButton_Click(object sender, RoutedEventArgs e)
     {
         await ViewModel.ResyncRuntimeStateAsync();
-    }
-
-    private async void ExportDiagnosticsButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (SettingsRoot.XamlRoot is null)
-        {
-            return;
-        }
-
-        var includeStudioCheckBox = new CheckBox
-        {
-            IsChecked = true,
-            Content = new TextBlock
-            {
-                Text = _localizationService.T("Settings.Diagnostics.IncludeStudioContext"),
-                TextWrapping = TextWrapping.Wrap
-            }
-        };
-        var confirmPanel = new StackPanel { Spacing = 12 };
-        confirmPanel.Children.Add(new TextBlock
-        {
-            Text = _localizationService.T("Settings.Diagnostics.ConfirmBody"),
-            TextWrapping = TextWrapping.Wrap
-        });
-        confirmPanel.Children.Add(includeStudioCheckBox);
-
-        var confirmDialog = new ContentDialog
-        {
-            XamlRoot = SettingsRoot.XamlRoot,
-            RequestedTheme = NeutralInteractionBrush.ResolveEffectiveElementTheme(SettingsRoot),
-            Title = _localizationService.T("Settings.Diagnostics.ConfirmTitle"),
-            PrimaryButtonText = _localizationService.T("Settings.Diagnostics.ConfirmExport"),
-            CloseButtonText = _localizationService.T("Common.Cancel"),
-            DefaultButton = ContentDialogButton.Primary,
-            Content = confirmPanel
-        };
-
-        if (await ShowDialogWhenFreeAsync(() => confirmDialog) != ContentDialogResult.Primary ||
-            _isClosed ||
-            SettingsRoot.XamlRoot is null)
-        {
-            return;
-        }
-
-        bool includeStudioRecentContext = includeStudioCheckBox.IsChecked == true;
-
-        FolderPickResult pick = await FolderPickerService.PickFolderWithOutcomeAsync(
-            _hWnd,
-            "Settings.ExportDiagnostics");
-        string? folderPath = pick.Folder;
-        if (pick.Outcome == FolderPickOutcome.Failed)
-        {
-            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            if (!string.IsNullOrWhiteSpace(desktopPath) && Directory.Exists(desktopPath))
-            {
-                App.Log($"[DiagnosticsBundle] Folder picker failed (hr=0x{pick.HResult:X8}); falling back to Desktop.");
-                folderPath = desktopPath;
-            }
-        }
-
-        if (string.IsNullOrWhiteSpace(folderPath) || _isClosed || SettingsRoot.XamlRoot is null)
-        {
-            return;
-        }
-
-        if (Services.DragDrop.StoreVirtualizedPathPolicy.IsWriteBlockedDestination(folderPath))
-        {
-            await ShowInfoDialogAsync(
-                _localizationService.T("Settings.Diagnostics.FailedTitle"),
-                _localizationService.T("Widget.DropBlocked.StoreVirtualizedAppData"));
-            return;
-        }
-
-        ExportDiagnosticsButton.IsEnabled = false;
-        try
-        {
-            string archivePath = await _appActions.ExportDiagnosticBundleAsync(
-                folderPath,
-                includeStudioRecentContext);
-            ShellLaunchService.FireAndForgetRevealInExplorer(archivePath);
-            if (!_isClosed && SettingsRoot.XamlRoot is not null)
-            {
-                await ShowInfoDialogAsync(
-                    _localizationService.T("Settings.Diagnostics.SuccessTitle"),
-                    _localizationService.Format("Settings.Diagnostics.SuccessBody", archivePath));
-            }
-        }
-        catch (Exception ex)
-        {
-            App.Log($"[DiagnosticsBundle] Export failed: {ex}");
-            if (!_isClosed && SettingsRoot.XamlRoot is not null)
-            {
-                await ShowInfoDialogAsync(
-                    _localizationService.T("Settings.Diagnostics.FailedTitle"),
-                    _localizationService.Format("Settings.Diagnostics.FailedBody", ex.Message));
-            }
-        }
-        finally
-        {
-            if (!_isClosed)
-            {
-                ExportDiagnosticsButton.IsEnabled = true;
-            }
-        }
     }
 
     private async void RepairDragDropPermissionButton_Click(object sender, RoutedEventArgs e)

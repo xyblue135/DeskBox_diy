@@ -201,20 +201,7 @@ $directRequiredFiles = @(
     "Microsoft.WindowsAppRuntime.Insights.Resource.dll",
     "DeskBox.pri",
     "DeskBox.InstallManifest.txt",
-    "Strings/ar-SA.json",
-    "Strings/bn-BD.json",
-    "Strings/de-DE.json",
-    "Strings/en-US.json",
-    "Strings/es-ES.json",
-    "Strings/fr-FR.json",
-    "Strings/hi-IN.json",
-    "Strings/ja-JP.json",
-    "Strings/ko-KR.json",
-    "Strings/pt-BR.json",
-    "Strings/ru-RU.json",
-    "Strings/tr-TR.json",
-    "Strings/zh-CN.json",
-    "Strings/zh-TW.json"
+    "Strings/zh-CN.json"
 )
 $missingDirectFiles = @($directRequiredFiles | Where-Object { $directFiles -notcontains $_ })
 $directForbiddenPatterns = @(

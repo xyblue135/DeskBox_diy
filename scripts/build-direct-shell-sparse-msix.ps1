@@ -7,7 +7,12 @@ param(
 
     [string]$OutputDirectory = "",
 
-    [string]$IntermediateDirectory = ""
+    [string]$IntermediateDirectory = "",
+
+    # MSIX Identity Publisher. Must match the signing certificate subject for
+    # Sign-DeskBoxFiles.ps1 (AppxSip requires it). Defaults to the upstream
+    # publisher; fork builds pass their own via -Publisher or DESKBOX_SPARSE_PUBLISHER.
+    [string]$Publisher = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,6 +25,16 @@ if ($PSVersionTable.PSEdition -eq "Desktop") {
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $propsPath = Join-Path $repoRoot "src\Directory.Build.props"
 $templatePath = Join-Path $repoRoot "src\DeskBox\ShellExtension\SparseAppxManifest.template.xml"
+
+$upstreamPublisher = "CN=Tianyu Zhu, O=Tianyu Zhu, L=Wuhan, S=Hubei, C=CN"
+if ([string]::IsNullOrWhiteSpace($Publisher)) {
+    $Publisher = [Environment]::GetEnvironmentVariable("DESKBOX_SPARSE_PUBLISHER")
+}
+if ([string]::IsNullOrWhiteSpace($Publisher)) {
+    $Publisher = $upstreamPublisher
+}
+$Publisher = $Publisher.Trim()
+$escapedPublisher = [System.Security.SecurityElement]::Escape($Publisher)
 
 if (-not (Test-Path -LiteralPath $templatePath -PathType Leaf)) {
     throw "Sparse AppxManifest template was not found: '$templatePath'."
@@ -108,6 +123,7 @@ New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 
 $manifestContent = (Get-Content -LiteralPath $templatePath -Raw) `
     -replace '__VERSION__', $fourPartVersion `
+    -replace '__PUBLISHER__', $escapedPublisher `
     -replace '__ARCH__', $archToken
 $stagedManifestPath = Join-Path $stagingRoot "AppxManifest.xml"
 [System.IO.File]::WriteAllText(

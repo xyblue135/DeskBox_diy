@@ -664,7 +664,7 @@ public const int DefaultSearchMaxResults = 100;
         settings.HideShortcutExtensionWhenShowingFileExtensions = true;
         settings.ShowHoverButtons = true;
         settings.WidgetHoverButtonActions = DefaultWidgetHoverButtonActions;
-        settings.AutoCheckForUpdates = true;
+        settings.AutoCheckForUpdates = !DeskBoxDataPathService.Current.IsPortableMode;
         settings.SilentStartup = false;
         settings.QuickCaptureClipboardEnabled = false;
         settings.QuickCaptureImageClipboardEnabled = false;
@@ -798,7 +798,9 @@ settings.WeatherRefreshIntervalMinutes = 60;
         settings.GlobalHotkeyModifiers = DefaultGlobalHotkeyModifiers;
         settings.GlobalHotkeyKey = DefaultGlobalHotkeyKey;
         settings.DesktopDoubleClickEnabled = false;
-        settings.Core.EnableShellContextMenu = !AppDistributionService.Current.IsMicrosoftStore;
+        settings.Core.EnableShellContextMenu =
+            !AppDistributionService.Current.IsMicrosoftStore &&
+            !DeskBoxDataPathService.Current.IsPortableMode;
         settings.DoubleClickToOpen = true;
         settings.FileWidgetFolderOpenBehavior = FileWidgetFolderOpenBehaviorNames.Explorer;
         settings.FileItemSystemContextMenuEnabled = false;

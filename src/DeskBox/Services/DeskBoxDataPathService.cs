@@ -8,6 +8,13 @@ public sealed class DeskBoxDataPathService
 {
     public const string DevelopmentRootEnvironmentVariable = "DESKBOX_DEV_DATA_ROOT";
     public const string AotPreviewRootEnvironmentVariable = "DESKBOX_AOT_PREVIEW_DATA_ROOT";
+    /// <summary>
+    /// Portable-mode marker file next to DeskBox.exe. When present the app keeps
+    /// all data beside the executable (under <c>Data</c>) and skips every
+    /// machine-level integration (auto-start, shell sparse package, auto-update).
+    /// </summary>
+    public const string PortableFlagFileName = "portable.flag";
+    private const string PortableDataDirectoryName = "Data";
     internal const string StoreDurableRootDirectoryName = ".deskbox";
     internal const string StoreDurableRecoveryDirectoryName = ".deskbox-recovery";
     internal const string LegacyStoreDurableSubdirectoryName = ".appdata";
@@ -26,6 +33,8 @@ public sealed class DeskBoxDataPathService
     private readonly string _legacyStoreAppDataRoot;
     private readonly string _legacyStoreRecoveryRoot;
     private readonly bool _isMicrosoftStore;
+    /// <summary>True when the app runs in portable mode (portable.flag beside the exe).</summary>
+    public bool IsPortableMode { get; }
 
     /// <summary>
     /// Test seam: isolates <see cref="Current"/> under a throwaway root in both
@@ -69,10 +78,13 @@ public sealed class DeskBoxDataPathService
                 if (existing is null)
                 {
                     string? devOverride = ResolveConfiguredRoot();
+                    string? portableRoot = devOverride is null ? ResolvePortableRoot() : null;
+                    string? explicitRoot = devOverride ?? portableRoot;
                     existing = new(
-                        devOverride,
+                        explicitRoot,
                         deferStoreMigration: true,
-                        useBootstrapStore: string.IsNullOrWhiteSpace(devOverride));
+                        useBootstrapStore: string.IsNullOrWhiteSpace(explicitRoot),
+                        isPortableMode: portableRoot is not null);
                     Volatile.Write(ref s_current, existing);
                 }
 
@@ -86,7 +98,11 @@ public sealed class DeskBoxDataPathService
     {
     }
 
-    private DeskBoxDataPathService(string? rootPath, bool deferStoreMigration, bool useBootstrapStore)
+    private DeskBoxDataPathService(
+        string? rootPath,
+        bool deferStoreMigration,
+        bool useBootstrapStore,
+        bool isPortableMode = false)
         : this(
             rootPath,
             AppDistributionService.Current.IsMicrosoftStore,
@@ -94,7 +110,8 @@ public sealed class DeskBoxDataPathService
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             deferStoreMigration,
             useBootstrapStore,
-            allowRegistrySelfHeal: useBootstrapStore)
+            allowRegistrySelfHeal: useBootstrapStore,
+            isPortableMode: isPortableMode)
     {
     }
 
@@ -105,9 +122,11 @@ public sealed class DeskBoxDataPathService
         string userProfilePath,
         bool deferStoreMigration = false,
         bool useBootstrapStore = false,
-        bool allowRegistrySelfHeal = false)
+        bool allowRegistrySelfHeal = false,
+        bool isPortableMode = false)
     {
         _isMicrosoftStore = isMicrosoftStore;
+        IsPortableMode = isPortableMode;
         string legacyLocalAppDataRoot = Path.GetFullPath(Path.Combine(
             localAppDataPath,
             "DeskBox"));
@@ -134,7 +153,7 @@ public sealed class DeskBoxDataPathService
         if (hasExplicitDevRoot)
         {
             RootPath = Path.GetFullPath(rootPath!.Trim());
-            IsDevelopmentRoot = !string.Equals(
+            IsDevelopmentRoot = !isPortableMode && !string.Equals(
                 RootPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
                 productionRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
                 StringComparison.OrdinalIgnoreCase);
@@ -161,7 +180,7 @@ public sealed class DeskBoxDataPathService
             IsCustomUserDataRoot = false;
         }
 
-        InstanceScope = IsDevelopmentRoot
+        InstanceScope = IsDevelopmentRoot || IsPortableMode
             ? CreateInstanceScope(RootPath)
             : ProductionInstanceScope;
         int sessionId = System.Diagnostics.Process.GetCurrentProcess().SessionId;
@@ -176,7 +195,7 @@ public sealed class DeskBoxDataPathService
         PrimaryOwnerMappingName =
             $"DeskBox_PrimaryOwner_{InstanceScope}_S{sessionId}";
 
-        if (IsDevelopmentRoot)
+        if (IsDevelopmentRoot || IsPortableMode)
         {
             _recoveryDirectory = $"{RootPath}-Recovery";
             _updatesDirectory = Path.Combine(RootPath, "updates");
@@ -273,6 +292,29 @@ public sealed class DeskBoxDataPathService
     public string SettingsHostLogFilePath => Path.Combine(RootPath, "DeskBox.Settings.log");
     public string StudioHostLogFilePath => Path.Combine(RootPath, "DeskBox.Studio.log");
     public string UpdaterLogFilePath => _updaterLogFilePath;
+
+    /// <summary>
+    /// Portable mode: <c>portable.flag</c> next to DeskBox.exe redirects the
+    /// data root to <c>&lt;exe dir&gt;\Data</c>. Release builds only — a Debug dev
+    /// override (DESKBOX_DEV_DATA_ROOT) still wins so harnesses stay isolated.
+    /// </summary>
+    private static string? ResolvePortableRoot()
+    {
+        try
+        {
+            string baseDir = Path.GetFullPath(AppContext.BaseDirectory);
+            if (!File.Exists(Path.Combine(baseDir, PortableFlagFileName)))
+            {
+                return null;
+            }
+
+            return Path.Combine(baseDir, PortableDataDirectoryName);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     private static string? ResolveConfiguredRoot()
     {

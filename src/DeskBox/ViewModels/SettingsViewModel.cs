@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Collections.ObjectModel;
 using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -26,7 +26,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private const string TrayIconStyleWhite = "White";
     private const string CornerSmall = SettingsService.WidgetCornerPreferenceSmall;
     private const string CornerLarge = SettingsService.WidgetCornerPreferenceLarge;
-    private const string RepositoryUrl = "https://github.com/Tianyu199509/DeskBox";
+    private const string RepositoryUrl = "https://github.com/xyblue135/DeskBox_diy";
     private const string OfficialWebsiteUrl = "https://deskbox.fun";
     private const string MicrosoftStoreProductId = "9PBZSNB4D69H";
     internal static (string App, string Web) SupportBadgeStoreLinks { get; } = CreateStoreLinks("deskbox_support_badge");

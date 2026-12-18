@@ -550,7 +550,7 @@ internal static class ChannelCoexistenceService
         DeskBoxDataPathService? dataPaths = null)
     {
         DeskBoxDataPathService effectivePaths = dataPaths ?? DeskBoxDataPathService.Current;
-        if (effectivePaths.IsDevelopmentRoot)
+        if (effectivePaths.IsDevelopmentRoot || effectivePaths.IsPortableMode)
         {
             return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         }

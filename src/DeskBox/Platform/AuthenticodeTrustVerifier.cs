@@ -44,6 +44,21 @@ internal static partial class AuthenticodeTrustVerifier
     internal const string ExpectedSignerCountry = "CN";
     internal const string CodeSigningEkuOid = "1.3.6.1.5.5.7.3.3";
 
+    /// <summary>
+    /// Release acceptance policy for the forked fork build. Upstream releases
+    /// pass the {@link IsTrustedOfficialRelease} pinning unchanged. Fork
+    /// releases cannot carry the upstream Certum certificate, so they are also
+    /// accepted when Authenticode yields a Windows-trusted signature
+    /// (WinTrustStatus == 0, i.e. signed with the fork's own certificate) or
+    /// when the file is unsigned / untrusted (local fork builds). Installer
+    /// integrity for the fork rests on the SHA-256 digest served by GitHub for
+    /// the pinned xyblue135/DeskBox_diy release asset.
+    /// </summary>
+    internal static bool IsAcceptableReleaseSignature(in AuthenticodeVerificationResult result) =>
+        result.IsTrustedOfficialRelease ||
+        result.WinTrustStatus == 0 ||
+        !result.HasAnyValidAuthenticodeSignature;
+
     internal const int TrustENoSignature = unchecked((int)0x800B0100);
     internal const int TrustEProviderUnknown = unchecked((int)0x800B0001);
     internal const int TrustESubjectFormUnknown = unchecked((int)0x800B0003);

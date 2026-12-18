@@ -1,4 +1,4 @@
-using DeskBox.Models;
+﻿using DeskBox.Models;
 
 namespace DeskBox.Services;
 
@@ -24,10 +24,10 @@ public sealed class RemoteAppUpdateService : IAppUpdateService, IDisposable
         IAppUpdateService? inProcessStoreUpdate = null)
     {
         _client = client;
-        _useInProcessStoreService =
-            inProcessStoreUpdate is not null ||
-            AppDistributionService.Current.IsMicrosoftStore ||
-            AppDistributionService.Current.IsStorePackageIdentity;
+        // Store channel removed in the fork build: updates always go through
+        // the main process over IPC. Only an explicit in-process helper is
+        // still honored so the type keeps its test seam.
+        _useInProcessStoreService = inProcessStoreUpdate is not null;
         if (inProcessStoreUpdate is not null)
         {
             _storeUpdateService = AttachStoreService(inProcessStoreUpdate);

@@ -9,6 +9,7 @@ public partial class App
     {
         if (IsShuttingDown || !IsStartupLifelineEstablished || _startupSessionLedger is null ||
             DeskBoxDataPathService.Current.IsDevelopmentRoot ||
+            DeskBoxDataPathService.Current.IsPortableMode ||
             IsAutomatedProbeOrSmokeLaunch(Environment.GetCommandLineArgs()) ||
             System.Diagnostics.Debugger.IsAttached)
             return;

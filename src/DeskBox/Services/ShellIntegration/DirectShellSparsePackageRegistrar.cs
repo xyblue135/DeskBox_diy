@@ -159,7 +159,9 @@ public sealed class DirectShellSparsePackageRegistrar
             }
 
             OfficialPackageSignatureCheckResult sigCheck = _signatureVerifier(msixPath);
-            if (!sigCheck.IsTrustedOfficialRelease)
+            // WinTrustStatus == 0 accepts fork-signed packages in addition to
+            // the upstream official certificate; unsigned packages stay out.
+            if (!sigCheck.IsTrustedOfficialRelease && sigCheck.WinTrustStatus != 0)
             {
                 _log?.Invoke(
                     $"[ShellMenu] Skipping Sparse MSIX registration because '{ShellContextMenuConstants.DirectSparseMsixFileName}' " +

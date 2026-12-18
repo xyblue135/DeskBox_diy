@@ -38,7 +38,8 @@ public sealed partial class SettingsWindow
     {
         if (_channelCoexistenceProbeStarted ||
             _channelCoexistenceBannerDismissed ||
-            DeskBoxDataPathService.Current.IsDevelopmentRoot)
+            DeskBoxDataPathService.Current.IsDevelopmentRoot ||
+            DeskBoxDataPathService.Current.IsPortableMode)
         {
             return;
         }

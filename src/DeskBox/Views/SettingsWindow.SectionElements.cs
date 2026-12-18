@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using Microsoft.UI.Xaml;
 using WinRT;
 
@@ -198,16 +198,12 @@ public sealed partial class SettingsWindow
         FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.StackPanel>("About", "UpdateActionsPanel")!;
     private global::Microsoft.UI.Xaml.Controls.Button OpenManualUpdateDownloadButton =>
         FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.Button>("About", "OpenManualUpdateDownloadButton")!;
-    private global::Microsoft.UI.Xaml.Controls.StackPanel? AboutOverviewPanel =>
-        FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.StackPanel>("About", "AboutOverviewPanel");
-    private global::Microsoft.UI.Xaml.Controls.StackPanel? AboutDiagnosticsSubPagePanel =>
-        FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.StackPanel>("About", "AboutDiagnosticsSubPagePanel");
+    private global::Microsoft.UI.Xaml.Controls.StackPanel? AboutMaintenancePanel =>
+        FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.StackPanel>("About", "AboutMaintenancePanel");
     private global::Microsoft.UI.Xaml.Controls.TextBlock AttachmentHealthSummaryText =>
         FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.TextBlock>("About", "AttachmentHealthSummaryText")!;
     private global::Microsoft.UI.Xaml.Controls.Button CheckAttachmentHealthButton =>
         FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.Button>("About", "CheckAttachmentHealthButton")!;
-    private global::Microsoft.UI.Xaml.Controls.Button ExportDiagnosticsButton =>
-        FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.Button>("About", "ExportDiagnosticsButton")!;
 
     // P1-1 (incident 2026-09-30 §4): the cloud-backup PasswordBox is the one
     // deferred-section control the XAML compiler never references — it has no

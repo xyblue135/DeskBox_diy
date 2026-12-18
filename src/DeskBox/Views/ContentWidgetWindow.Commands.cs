@@ -1,4 +1,4 @@
-using DeskBox.Contracts;
+﻿using DeskBox.Contracts;
 using DeskBox.Controls;
 using DeskBox.Controls.WidgetContents;
 using DeskBox.Helpers;
@@ -887,6 +887,29 @@ public sealed partial class ContentWidgetWindow
             }
         };
         flyout.Items.Add(rename);
+
+        if (_config.WidgetKind == WidgetKind.File)
+        {
+            bool boxDeemphasized = WidgetDeemphasizeSettings.IsBoxDeemphasized(_config);
+            var deemphasizeBox = new MenuFlyoutItem
+            {
+                Text = menuLocalization.T(boxDeemphasized
+                    ? "Widget.UndeemphasizeBox"
+                    : "Widget.DeemphasizeBox"),
+                Icon = new FontIcon { Glyph = "\uE793" }
+            };
+            deemphasizeBox.Click += (_, _) =>
+            {
+                bool enabled = !WidgetDeemphasizeSettings.IsBoxDeemphasized(_config);
+                WidgetDeemphasizeSettings.SetBoxDeemphasized(_config, enabled);
+                SettingsService.UpdateWidget(_config);
+                if (CurrentContent is FileWidgetContentAdapter fileAdapter)
+                {
+                    fileAdapter.Surface?.RefreshDeemphasizedPresentation();
+                }
+            };
+            flyout.Items.Add(deemphasizeBox);
+        }
 
         var manager = App.Current.WidgetManager;
         var appearance = new MenuFlyoutItem

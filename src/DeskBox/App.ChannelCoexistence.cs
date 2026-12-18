@@ -25,7 +25,7 @@ public partial class App
         out Mutex? acquiredMutex)
     {
         acquiredMutex = null;
-        if (DeskBoxDataPathService.Current.IsDevelopmentRoot)
+        if (DeskBoxDataPathService.Current.IsDevelopmentRoot || DeskBoxDataPathService.Current.IsPortableMode)
         {
             return false;
         }

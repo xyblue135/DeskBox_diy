@@ -53,7 +53,7 @@ internal static class ChannelMigrationService
         Action<string, string>? infoNotice = null,
         int maxSupportedSchemaVersion = SettingsMigrationPipeline.CurrentSchemaVersion)
     {
-        if (dataPaths.IsDevelopmentRoot)
+        if (dataPaths.IsDevelopmentRoot || dataPaths.IsPortableMode)
         {
             return ChannelMigrationOutcome.None;
         }

@@ -1,4 +1,4 @@
-// Copyright (c) DeskBox. All rights reserved.
+﻿// Copyright (c) DeskBox. All rights reserved.
 
 using CommunityToolkit.Mvvm.Input;
 using DeskBox.Controls.WidgetContents;
@@ -2049,10 +2049,14 @@ public partial class App : Application
                 RefreshMaterialCapabilityAdvisory();
             });
 
-            // Configure taskbar Jump List with quick actions
-            SafeFireAndForget(
-                () => JumpListService.ConfigureAsync(LocalizationService),
-                "jump-list-configure");
+            // Configure taskbar Jump List with quick actions (skipped in portable mode:
+            // the Jump List is per-user shell state outside the portable folder)
+            if (!DeskBoxDataPathService.Current.IsPortableMode)
+            {
+                SafeFireAndForget(
+                    () => JumpListService.ConfigureAsync(LocalizationService),
+                    "jump-list-configure");
+            }
 
             // Handle Jump List activation on first launch (not second instance)
             string? firstLaunchJumpArg =
@@ -2741,84 +2745,56 @@ public partial class App : Application
         DrainLogQueue();
     }
 
+    /// <summary>
+    /// Fork build: exactly one update check per app launch. No periodic loop
+    /// and no cross-session cooldown — every launch checks the fork's GitHub
+    /// release feed once shortly after startup.
+    /// </summary>
     private void ScheduleBackgroundUpdateCheck()
     {
-        if (DistributionService.IsMicrosoftStore || DistributionService.IsPackaged)
+        if (DeskBoxDataPathService.Current.IsPortableMode || !SettingsService.Settings.AutoCheckForUpdates)
         {
             return;
         }
 
-        if (!SettingsService.Settings.AutoCheckForUpdates)
-        {
-            return;
-        }
-
-        TimeSpan baseDelay = IsStartupMode ? TimeSpan.FromSeconds(45) : TimeSpan.FromSeconds(12);
-        TimeSpan initialDelay = BackgroundUpdateCheckPolicy.GetInitialStartupDelay(
-            baseDelay,
-            SettingsService.Settings.LastUpdateCheckAt,
-            DateTimeOffset.Now);
-        _ = Task.Run(() => BackgroundUpdateCheckLoopAsync(initialDelay));
+        TimeSpan delay = IsStartupMode ? TimeSpan.FromSeconds(45) : TimeSpan.FromSeconds(12);
+        _ = Task.Run(() => BackgroundUpdateCheckOnceAsync(delay));
     }
 
-    /// <summary>
-    /// Periodic update-check loop: a definitive answer waits a day, a failed
-    /// or inconclusive check retries in two hours. The wait targets a
-    /// wall-clock deadline and recomputes the remaining delay after every
-    /// wake because timers pause while the system sleeps — a blind
-    /// full-interval delay would silently stretch across suspend.
-    /// </summary>
-    private async Task BackgroundUpdateCheckLoopAsync(TimeSpan initialDelay)
+    private async Task BackgroundUpdateCheckOnceAsync(TimeSpan delay)
     {
-        DateTimeOffset nextCheckAt = DateTimeOffset.Now + initialDelay;
-        while (!IsShuttingDown)
+        try
         {
-            while (!IsShuttingDown)
+            await Task.Delay(delay);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (IsShuttingDown || !SettingsService.Settings.AutoCheckForUpdates)
+        {
+            return;
+        }
+
+        try
+        {
+            var result = await AppUpdateService.CheckForUpdatesAsync();
+            SettingsService.Settings.LastUpdateCheckAt = DateTimeOffset.Now;
+            SettingsService.SaveDebounced(notifySubscribers: false);
+
+            if (result.IsUpdateAvailable && result.Manifest is not null)
             {
-                TimeSpan remaining = nextCheckAt - DateTimeOffset.Now;
-                if (remaining <= TimeSpan.Zero)
-                {
-                    break;
-                }
-
-                await Task.Delay(remaining);
+                Log($"[Update] New version available: {result.Manifest.Version}");
             }
-
-            if (IsShuttingDown)
+            else if (result.Status == AppUpdateCheckStatus.Failed)
             {
-                return;
+                Log($"[Update] Background check failed: {result.ErrorMessage}");
             }
-
-            // Re-read the toggle every cycle: turning auto-check off stops
-            // the loop for this session; the next launch reschedules it.
-            if (!SettingsService.Settings.AutoCheckForUpdates)
-            {
-                return;
-            }
-
-            AppUpdateCheckStatus? status = null;
-            try
-            {
-                var result = await AppUpdateService.CheckForUpdatesAsync();
-                status = result.Status;
-                SettingsService.Settings.LastUpdateCheckAt = DateTimeOffset.Now;
-                SettingsService.SaveDebounced(notifySubscribers: false);
-
-                if (result.IsUpdateAvailable && result.Manifest is not null)
-                {
-                    Log($"[Update] New version available: {result.Manifest.Version}");
-                }
-                else if (result.Status == AppUpdateCheckStatus.Failed)
-                {
-                    Log($"[Update] Background check failed: {result.ErrorMessage}");
-                }
-            }
-            catch (Exception ex)
-            {
-                Log($"[Update] Background check crashed: {ex}");
-            }
-
-            nextCheckAt = DateTimeOffset.Now + BackgroundUpdateCheckPolicy.GetDelayUntilNextCheck(status);
+        }
+        catch (Exception ex)
+        {
+            Log($"[Update] Background check crashed: {ex}");
         }
     }
     private void ScheduleBackgroundWidgetCatalogSync()
@@ -3837,6 +3813,11 @@ public partial class App : Application
     /// </summary>
     private void MaybeAutoDownloadUpdate(AppUpdateManifest manifest)
     {
+        if (DeskBoxDataPathService.Current.IsPortableMode)
+        {
+            return;
+        }
+
         string? readyInstaller = AppUpdateService.LastDownloadedInstallerPath;
         if (!UpdateAutoDownloadPolicy.ShouldAutoDownload(
                 SettingsService.Settings.AutoDownloadUpdates,

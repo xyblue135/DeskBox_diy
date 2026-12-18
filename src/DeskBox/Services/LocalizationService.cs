@@ -1,4 +1,4 @@
-using System.Buffers;
+﻿using System.Buffers;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -36,7 +36,7 @@ public sealed class LocalizationService
         _settingsService = settingsService;
     }
 
-    public string LanguageSetting => NormalizeLanguageSetting(_settingsService.Settings.Language);
+    public string LanguageSetting => LanguageChinese;
 
     // Deep review R15 (F8 audit): T() runs on the UI thread ~1000x across
     // tray menus, notifications, and settings construction, and the default
@@ -46,29 +46,13 @@ public sealed class LocalizationService
     // which bust the cache.
     private string? _cachedCultureName;
 
-    public string CurrentCultureName
-    {
-        get
-        {
-            if (_cachedCultureName is { } cached)
-            {
-                return cached;
-            }
+    // Chinese-only build: every surface renders Simplified Chinese regardless
+    // of the OS UI culture or any previously persisted language value.
+    public string CurrentCultureName => LanguageChinese;
 
-            string language = LanguageSetting;
-            if (language == LanguageSystem)
-            {
-                language = ResolveDefaultLanguage();
-            }
-
-            _cachedCultureName = language;
-            return language;
-        }
-    }
-
-    public bool IsEnglish => string.Equals(CurrentCultureName, LanguageEnglish, StringComparison.OrdinalIgnoreCase);
-    public bool IsChinese => CurrentCultureName is LanguageChinese or LanguageChineseTraditional;
-    public bool IsTraditionalChinese => CurrentCultureName == LanguageChineseTraditional;
+    public bool IsEnglish => false;
+    public bool IsChinese => true;
+    public bool IsTraditionalChinese => false;
 
     /// <summary>
     /// Returns a 2-letter language code ("en", "zh", "ja", "de", "pt", "hi", "es", "fr", "ar", "bn", "ru", "ko", "tr")
@@ -115,62 +99,15 @@ public sealed class LocalizationService
 
     public static IReadOnlyList<string> SupportedLanguageCodes { get; } =
     [
-        LanguageChinese,
-        LanguageChineseTraditional,
-        LanguageEnglish,
-        LanguageJapanese,
-        LanguageGerman,
-        LanguagePortuguese,
-        LanguageHindi,
-        LanguageSpanish,
-        LanguageFrench,
-        LanguageArabic,
-        LanguageBengali,
-        LanguageRussian,
-        LanguageKorean,
-        LanguageTurkish
+        LanguageChinese
     ];
 
     public IReadOnlyList<string> AvailableLanguageSettings { get; } =
     [
-        LanguageSystem,
-        LanguageChinese,
-        LanguageChineseTraditional,
-        LanguageEnglish,
-        LanguageJapanese,
-        LanguageGerman,
-        LanguagePortuguese,
-        LanguageHindi,
-        LanguageSpanish,
-        LanguageFrench,
-        LanguageArabic,
-        LanguageBengali,
-        LanguageRussian,
-        LanguageKorean,
-        LanguageTurkish
+        LanguageChinese
     ];
 
-    public string GetLanguageDisplayName(string language)
-    {
-        return NormalizeLanguageSetting(language) switch
-        {
-            LanguageChinese => "简体中文",
-            LanguageChineseTraditional => "繁體中文",
-            LanguageEnglish => T("Language.English"),
-            LanguageJapanese => T("Language.Japanese"),
-            LanguageGerman => T("Language.German"),
-            LanguagePortuguese => T("Language.Portuguese"),
-            LanguageHindi => "हिन्दी",
-            LanguageSpanish => "Español",
-            LanguageFrench => "Français",
-            LanguageArabic => "العربية",
-            LanguageBengali => "বাংলা",
-            LanguageRussian => "Русский",
-            LanguageKorean => "한국어",
-            LanguageTurkish => "Türkçe",
-            _ => T("Language.System")
-        };
-    }
+    public string GetLanguageDisplayName(string language) => "简体中文";
 
     public void SetLanguage(string language)
     {
@@ -294,42 +231,12 @@ public sealed class LocalizationService
 
     public static string TranslateForCulture(string? cultureName, string key)
     {
-        string culture = string.IsNullOrWhiteSpace(cultureName)
-            ? ResolveDefaultLanguage()
-            : NormalizeCultureCode(cultureName);
-        var table = culture switch
+        if (_zhCn is { } loadedZhCn && loadedZhCn.TryGetValue(key, out string? loadedValue))
         {
-            LanguageChineseTraditional => ZhTw,
-            LanguageJapanese => JaJp,
-            LanguageGerman => DeDe,
-            LanguagePortuguese => PtBr,
-            LanguageHindi => HiIn,
-            LanguageSpanish => EsEs,
-            LanguageFrench => FrFr,
-            LanguageArabic => ArSa,
-            LanguageBengali => BnBd,
-            LanguageRussian => RuRu,
-            LanguageKorean => KoKr,
-            LanguageTurkish => TrTr,
-            _ => string.Equals(culture, LanguageEnglish, StringComparison.OrdinalIgnoreCase) ? EnUs : ZhCn
-        };
-
-        if (table.TryGetValue(key, out string? value))
-        {
-            return value;
+            return loadedValue;
         }
 
-        // All shipped locale files are expected to be complete. Keep English
-        // and Simplified Chinese as defensive fallbacks for unknown keys without
-        // materializing full fallback locale dictionaries in memory.
-        if (!string.Equals(culture, LanguageEnglish, StringComparison.OrdinalIgnoreCase) &&
-            TryResolveFallbackKey(LanguageEnglish, _enUs, key, out value))
-        {
-            return value!;
-        }
-
-        if (!string.Equals(culture, LanguageChinese, StringComparison.OrdinalIgnoreCase) &&
-            TryResolveFallbackKey(LanguageChinese, _zhCn, key, out value))
+        if (TryResolveFallbackKey(LanguageChinese, _zhCn, key, out string? value))
         {
             return value!;
         }
@@ -352,28 +259,7 @@ public sealed class LocalizationService
 
     public static string NormalizeCultureCode(string? cultureName)
     {
-        if (string.IsNullOrWhiteSpace(cultureName))
-        {
-            return LanguageEnglish;
-        }
-
-        string trimmed = cultureName.Trim().Replace('_', '-');
-        if (trimmed.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
-        {
-            return IsTraditionalChineseCulture(trimmed) ? LanguageChineseTraditional : LanguageChinese;
-        }
-        if (trimmed.StartsWith("ja", StringComparison.OrdinalIgnoreCase)) return LanguageJapanese;
-        if (trimmed.StartsWith("de", StringComparison.OrdinalIgnoreCase)) return LanguageGerman;
-        if (trimmed.StartsWith("pt", StringComparison.OrdinalIgnoreCase)) return LanguagePortuguese;
-        if (trimmed.StartsWith("hi", StringComparison.OrdinalIgnoreCase)) return LanguageHindi;
-        if (trimmed.StartsWith("es", StringComparison.OrdinalIgnoreCase)) return LanguageSpanish;
-        if (trimmed.StartsWith("fr", StringComparison.OrdinalIgnoreCase)) return LanguageFrench;
-        if (trimmed.StartsWith("ar", StringComparison.OrdinalIgnoreCase)) return LanguageArabic;
-        if (trimmed.StartsWith("bn", StringComparison.OrdinalIgnoreCase)) return LanguageBengali;
-        if (trimmed.StartsWith("ru", StringComparison.OrdinalIgnoreCase)) return LanguageRussian;
-        if (trimmed.StartsWith("ko", StringComparison.OrdinalIgnoreCase)) return LanguageKorean;
-        if (trimmed.StartsWith("tr", StringComparison.OrdinalIgnoreCase)) return LanguageTurkish;
-        return LanguageEnglish;
+        return LanguageChinese;
     }
 
     public string Format(string key, params object[] args)
@@ -400,10 +286,7 @@ public sealed class LocalizationService
 
     public static string NormalizeLanguageSetting(string? language)
     {
-        return language is LanguageChinese or LanguageChineseTraditional or LanguageEnglish or LanguageJapanese or LanguageGerman or LanguagePortuguese
-            or LanguageHindi or LanguageSpanish or LanguageFrench or LanguageArabic or LanguageBengali or LanguageRussian or LanguageKorean or LanguageTurkish
-            ? language
-            : LanguageSystem;
+        return LanguageChinese;
     }
 
     private static string ResolveSystemLanguage()
@@ -464,6 +347,7 @@ public sealed class LocalizationService
     /// </summary>
     private static string ResolveDefaultLanguage()
     {
+        return LanguageChinese;
 #if !DESKBOX_STORE
         string? installLanguage = TryResolveSupportedInstallLanguage(
             static (keyName, valueName) =>

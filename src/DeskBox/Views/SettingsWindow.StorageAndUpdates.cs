@@ -449,90 +449,6 @@ public sealed partial class SettingsWindow
         Services.ShellLaunchService.FireAndForgetOpenPath("https://deskbox.fun/privacy/");
     }
 
-#if DESKBOX_STORE
-    public ImageSource? SupportHeartIcon => null;
-    public ImageSource? SupportWechatIcon => null;
-    public ImageSource? SupportAlipayIcon => null;
-#else
-    private static ImageSource SupportIcon(string name) =>
-        new Microsoft.UI.Xaml.Media.Imaging.SvgImageSource(new Uri($"ms-appx:///Assets/SupportIcons/{name}.svg"));
-    public ImageSource SupportHeartIcon => SupportIcon("heart-color");
-    public ImageSource SupportWechatIcon => SupportIcon("wechat");
-    public ImageSource SupportAlipayIcon => SupportIcon("alipay");
-#endif
-
-    private async void ShowStoreSupportDialogButton_Click(object sender, RoutedEventArgs e)
-    {
-#if DESKBOX_STORE
-        await Task.CompletedTask;
-#else
-        if (SettingsRoot.XamlRoot is null ||
-            ViewModel.StoreSupportCardVisibility != Visibility.Visible)
-        {
-            return;
-        }
-
-        string culture = _localizationService.CurrentCultureName;
-        SupportStoreBadge.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(
-            new Uri($"ms-appx:///Assets/Support/store-badge-{culture}.png"));
-        SupportDeskBoxDialog.XamlRoot = SettingsRoot.XamlRoot;
-        SupportDeskBoxDialog.RequestedTheme = NeutralInteractionBrush.ResolveEffectiveElementTheme(SettingsRoot);
-        try
-        {
-            await SupportDeskBoxDialog.ShowAsync();
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
-        {
-        }
-#endif
-    }
-
-    private void ShowSupportQr_Click(object sender, RoutedEventArgs e)
-    {
-#if !DESKBOX_STORE
-        if (sender is not Button anchor || ViewModel.StoreSupportCardVisibility != Visibility.Visible)
-        {
-            return;
-        }
-
-        bool isWechat = anchor == WechatSupportOption;
-        SupportQrHeading.Text = _localizationService.T(isWechat
-            ? "Settings.Dialog.SupportScanWechat"
-            : "Settings.Dialog.SupportScanAlipay");
-        SupportQrImage.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(isWechat
-            ? "ms-appx:///Assets/Support/support-wechat.png"
-            : "ms-appx:///Assets/Support/support-alipay.png"));
-        SupportQrFlyout.ShowAt(anchor);
-#endif
-    }
-
-    private void CloseSupportQr_Click(object sender, RoutedEventArgs e) => SupportQrFlyout.Hide();
-
-    private void CloseSupportDialog_Click(object sender, RoutedEventArgs e) => SupportDeskBoxDialog.Hide();
-
-    private async void OpenMicrosoftStoreButton_Click(object sender, RoutedEventArgs e)
-    {
-        await LaunchMicrosoftStoreAsync(SettingsViewModel.SupportBadgeStoreLinks);
-    }
-
-    private async Task LaunchMicrosoftStoreAsync((string App, string Web) links)
-    {
-        try
-        {
-            bool launched = await Launcher.LaunchUriAsync(new Uri(links.App));
-            if (launched)
-            {
-                return;
-            }
-        }
-        catch (Exception ex)
-        {
-            App.Log($"[SettingsWindow] Failed to launch Microsoft Store app: {ex}");
-        }
-
-        Services.ShellLaunchService.FireAndForgetOpenPath(links.Web);
-    }
-
     private void SwitchUpdateRoute_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button anchor) return;
@@ -942,9 +858,7 @@ public sealed partial class SettingsWindow
         string primaryButtonText = spec.OfferManualDownload
             ? ViewModel.UpdateFallbackActionText
             : string.Empty;
-        string secondaryButtonText = spec.OfferMicrosoftStoreSecondaryAction
-            ? _localizationService.T("Settings.Dialog.SupportStoreButton")
-            : string.Empty;
+        string secondaryButtonText = string.Empty;
 
         // Queued from the updater process exit path, so it can land while a
         // user dialog is open; route through the same coordinator as the
@@ -967,10 +881,6 @@ public sealed partial class SettingsWindow
         if (choice == ContentDialogResult.Primary && spec.OfferManualDownload)
         {
             OpenManualUpdateDownload();
-        }
-        else if (choice == ContentDialogResult.Secondary && spec.OfferMicrosoftStoreSecondaryAction)
-        {
-            await LaunchMicrosoftStoreAsync(SettingsViewModel.UpdatePolicyStoreLinks);
         }
     }
 

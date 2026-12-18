@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using CommunityToolkit.WinUI.Controls;
 using DeskBox.Platform;
 using DeskBox.Services;
@@ -251,9 +251,9 @@ public sealed partial class SettingsWindow
             RefreshStorageOverviewCards();
         }
 
-        if (sectionTag == "About" && AboutDiagnosticsSubPagePanel is { } aboutDiagSubPage)
+        if (sectionTag == "About" && AboutMaintenancePanel is { } aboutMaintenancePanel)
         {
-            aboutDiagSubPage.DataContext = _backupSettingsViewModel;
+            aboutMaintenancePanel.DataContext = _backupSettingsViewModel;
         }
 
         if (sectionTag == "FileStackSettings")

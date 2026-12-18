@@ -1,4 +1,4 @@
-using DeskBox.Helpers;
+﻿using DeskBox.Helpers;
 using DeskBox.Models;
 using DeskBox.Platform;
 using DeskBox.Services;
@@ -617,6 +617,28 @@ public sealed partial class FileSurfaceContent
                     !TryBlockTransferMutation(items))
                     host.OpenStackOptions(CreateTagPanel(items));
             }));
+        }
+        if (!multi && items.Length == 1 && items[0] is not WidgetStackItem &&
+            !string.IsNullOrWhiteSpace(items[0].Path))
+        {
+            WidgetItem deemphasizeTarget = items[0];
+            bool isDeemphasized = ViewModel.IsPathDeemphasized(deemphasizeTarget.Path);
+            var deemphasizeItem = new MenuFlyoutItem
+            {
+                Text = T(isDeemphasized ? "FileItem.Undeemphasize" : "FileItem.Deemphasize"),
+                Icon = new FontIcon { Glyph = "\uE793" }
+            };
+            deemphasizeItem.Click += (_, _) =>
+            {
+                if (TryBlockTransferMutation(deemphasizeTarget))
+                {
+                    return;
+                }
+
+                ViewModel.ToggleItemDeemphasized(deemphasizeTarget);
+                UpdateItemSurfaceVisuals();
+            };
+            commands.Add(deemphasizeItem);
         }
         actions = actions with { AdditionalCommands = commands };
         var menu = multi ? FileItemMenuBuilder.CreateMultiSelectionFlyout(actions)

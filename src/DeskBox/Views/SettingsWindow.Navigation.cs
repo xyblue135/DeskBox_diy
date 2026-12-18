@@ -1,4 +1,4 @@
-using DeskBox.Controls;
+﻿using DeskBox.Controls;
 using DeskBox.Helpers;
 using DeskBox.Models;
 using DeskBox.Services;
@@ -52,7 +52,6 @@ public sealed partial class SettingsWindow
     private IReadOnlyList<SettingsOption>? _capsuleEntryOptions;
     private MaintenanceSubPageKind _activeMaintenanceSubPage;
     private bool _isSyncingMaintenanceEntries;
-    private bool _isAboutDiagnosticsSubPageOpen;
     private List<string>? _navigationTagOrder;
     private readonly HashSet<InfoBar> _pinnedNoticeInfoBars = [];
 
@@ -145,14 +144,6 @@ public sealed partial class SettingsWindow
         if (string.Equals(invokedTag, "Maintenance", StringComparison.Ordinal) &&
             string.Equals(_currentSettingsSection, "Maintenance", StringComparison.Ordinal) &&
             TryCloseMaintenanceSubPage())
-        {
-            CloseTransientNavigationOverlayIfNeeded();
-            return;
-        }
-
-        if (string.Equals(invokedTag, "About", StringComparison.Ordinal) &&
-            string.Equals(_currentSettingsSection, "About", StringComparison.Ordinal) &&
-            TryCloseAboutDiagnosticsSubPage())
         {
             CloseTransientNavigationOverlayIfNeeded();
             return;
@@ -887,12 +878,6 @@ public sealed partial class SettingsWindow
             return true;
         }
 
-        if (string.Equals(_currentSettingsSection, "About", StringComparison.Ordinal) &&
-            TryCloseAboutDiagnosticsSubPage())
-        {
-            return true;
-        }
-
         if (TryGetSectionRoute(_currentSettingsSection, out var route) &&
             !string.IsNullOrWhiteSpace(route.ParentTag))
         {
@@ -1491,20 +1476,6 @@ public sealed partial class SettingsWindow
             return;
         }
 
-        if (string.Equals(route.Tag, "About", StringComparison.Ordinal) &&
-            _isAboutDiagnosticsSubPageOpen)
-        {
-            SettingsBreadcrumbBar.ItemsSource = new object[]
-            {
-                new SettingsBreadcrumbItem(route.Tag, _localizationService.T(route.TitleKey), 0.62),
-                new SettingsBreadcrumbItem("About:__diagnostics__", _localizationService.T("Settings.About.Diagnostics.Title"), 1.0)
-            };
-            SettingsBreadcrumbHost.Visibility = Visibility.Visible;
-            SettingsBreadcrumbBar.Visibility = Visibility.Visible;
-            SettingsNavigationView.IsBackButtonVisible = NavigationViewBackButtonVisible.Visible;
-            return;
-        }
-
         if (string.IsNullOrWhiteSpace(route.ParentTag) ||
             !TryGetSectionRoute(route.ParentTag, out var parentRoute))
         {
@@ -1538,8 +1509,7 @@ public sealed partial class SettingsWindow
             string.Equals(item.SectionTag, "Interaction:__capsule__", StringComparison.Ordinal) ||
             string.Equals(item.SectionTag, "AppearanceDetail:__filedisplay__", StringComparison.Ordinal) ||
             string.Equals(item.SectionTag, "AppearanceDetail:__autoorganize__", StringComparison.Ordinal) ||
-            string.Equals(item.SectionTag, "Maintenance:__subpage__", StringComparison.Ordinal) ||
-            string.Equals(item.SectionTag, "About:__diagnostics__", StringComparison.Ordinal))
+            string.Equals(item.SectionTag, "Maintenance:__subpage__", StringComparison.Ordinal))
         {
             return;
         }
@@ -1573,13 +1543,6 @@ public sealed partial class SettingsWindow
         if (string.Equals(item.SectionTag, "Maintenance", StringComparison.Ordinal) &&
             string.Equals(_currentSettingsSection, "Maintenance", StringComparison.Ordinal) &&
             TryCloseMaintenanceSubPage())
-        {
-            return;
-        }
-
-        if (string.Equals(item.SectionTag, "About", StringComparison.Ordinal) &&
-            string.Equals(_currentSettingsSection, "About", StringComparison.Ordinal) &&
-            TryCloseAboutDiagnosticsSubPage())
         {
             return;
         }
@@ -1748,10 +1711,6 @@ public sealed partial class SettingsWindow
             CloseMaintenanceSubPage(animate: false);
         }
 
-        if (string.Equals(previousSectionTag, "About", StringComparison.Ordinal))
-        {
-            CloseAboutDiagnosticsSubPage(animate: false);
-        }
     }
 
     private void ApplyRawSectionSubPageDeepLink(string rawSectionTag)
@@ -1810,9 +1769,6 @@ public sealed partial class SettingsWindow
                 break;
             case "CloudBackupSettings":
                 OpenMaintenanceSubPage(MaintenanceSubPageKind.CloudBackup, animate: false);
-                break;
-            case "About":
-                CloseAboutDiagnosticsSubPage(animate: false);
                 break;
         }
     }
@@ -1874,14 +1830,6 @@ public sealed partial class SettingsWindow
             }
         }
 
-        if (string.Equals(targetSectionTag, "About", StringComparison.Ordinal) &&
-            AboutDiagnosticsSubPagePanel is { } aboutDiagPanel &&
-            IsDescendantOf(target, aboutDiagPanel))
-        {
-            OpenAboutDiagnosticsSubPage(animate: false);
-            return;
-        }
-
         if (string.Equals(targetSectionTag, "CustomWidgetSettings", StringComparison.Ordinal) &&
             _settingsSectionElements.TryGetValue("CustomWidgetSettings", out FrameworkElement? customEl) &&
             customEl is CustomWidgetSettingsSection { IsDetailViewOpen: true } customSection &&
@@ -1923,9 +1871,7 @@ public sealed partial class SettingsWindow
              _settingsSectionElements.TryGetValue("CustomWidgetSettings", out FrameworkElement? customEl) &&
              customEl is CustomWidgetSettingsSection { IsDetailViewOpen: true }) ||
             (string.Equals(_currentSettingsSection, "Maintenance", StringComparison.Ordinal) &&
-             _activeMaintenanceSubPage != MaintenanceSubPageKind.None) ||
-            (string.Equals(_currentSettingsSection, "About", StringComparison.Ordinal) &&
-             _isAboutDiagnosticsSubPageOpen);
+             _activeMaintenanceSubPage != MaintenanceSubPageKind.None);
 
         bool isNestedSection = !string.IsNullOrWhiteSpace(route.ParentTag) || isSubPageOpen;
         SettingsNavigationView.IsBackButtonVisible = isNestedSection
@@ -2229,73 +2175,6 @@ public sealed partial class SettingsWindow
         }
 
         CloseMaintenanceSubPage(animate: true);
-        return true;
-    }
-
-    private void AboutDiagnosticsEntryCard_Click(object sender, RoutedEventArgs e)
-    {
-        OpenAboutDiagnosticsSubPage(animate: true);
-    }
-
-    private void OpenAboutDiagnosticsSubPage(bool animate)
-    {
-        if (AboutOverviewPanel is not { } overviewPanel ||
-            AboutDiagnosticsSubPagePanel is not { } diagnosticsPanel)
-        {
-            return;
-        }
-
-        bool wasAlreadyOpen = _isAboutDiagnosticsSubPageOpen && diagnosticsPanel.Visibility == Visibility.Visible;
-        _isAboutDiagnosticsSubPageOpen = true;
-        overviewPanel.Visibility = Visibility.Collapsed;
-        diagnosticsPanel.Visibility = Visibility.Visible;
-        PageScroller.ChangeView(null, 0d, null, disableAnimation: true);
-        RefreshCurrentSectionHeaderAndBreadcrumb();
-        if (animate && !wasAlreadyOpen && SettingsRoot.IsLoaded)
-        {
-            diagnosticsPanel.UpdateLayout();
-            DetailPageTransitionHelper.PlayNavigationEnter(diagnosticsPanel, NavigationEnterOffsetPx);
-        }
-    }
-
-    private void CloseAboutDiagnosticsSubPage(bool animate)
-    {
-        if (!_isAboutDiagnosticsSubPageOpen &&
-            AboutDiagnosticsSubPagePanel is not { Visibility: Visibility.Visible })
-        {
-            return;
-        }
-
-        _isAboutDiagnosticsSubPageOpen = false;
-        if (AboutDiagnosticsSubPagePanel is { } diagnosticsPanel)
-        {
-            diagnosticsPanel.Visibility = Visibility.Collapsed;
-        }
-        if (AboutOverviewPanel is { } overviewPanel)
-        {
-            overviewPanel.Visibility = Visibility.Visible;
-        }
-
-        if (string.Equals(_currentSettingsSection, "About", StringComparison.Ordinal))
-        {
-            PageScroller.ChangeView(null, 0d, null, disableAnimation: true);
-            RefreshCurrentSectionHeaderAndBreadcrumb();
-            if (animate && SettingsRoot.IsLoaded && AboutOverviewPanel is { } visibleOverview)
-            {
-                visibleOverview.UpdateLayout();
-                DetailPageTransitionHelper.PlayNavigationEnter(visibleOverview, -NavigationEnterOffsetPx);
-            }
-        }
-    }
-
-    private bool TryCloseAboutDiagnosticsSubPage()
-    {
-        if (!_isAboutDiagnosticsSubPageOpen)
-        {
-            return false;
-        }
-
-        CloseAboutDiagnosticsSubPage(animate: true);
         return true;
     }
 

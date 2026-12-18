@@ -928,10 +928,10 @@ internal static class Program
             }
 
             verificationResult = signatureVerifier(fullPath, stream.SafeFileHandle);
-            if (!verificationResult.IsTrustedOfficialRelease)
+            if (!DeskBox.UpdaterPlatform.AuthenticodeTrustVerifier.IsAcceptableReleaseSignature(verificationResult))
             {
                 Log(
-                    $"Refusing to launch installer failing official Authenticode verification: " +
+                    $"Refusing to launch installer failing Authenticode verification: " +
                     $"status=0x{verificationResult.WinTrustStatus:X8}, " +
                     $"hasValidSig={verificationResult.HasAnyValidAuthenticodeSignature}, " +
                     $"cn='{verificationResult.SignerCommonName ?? "none"}', " +

@@ -6135,5 +6135,9 @@
   "Clipboard.Recording.StillOnNotice": "仍在记录剪贴板历史。",
   "Clipboard.Settings.ClearAndReset": "清空并重置",
   "Widget.Empty.FolderUnavailable": "无法访问此文件夹。",
-  "Onboarding.Step2.SystemExplain": "同一驱动器内通常移动文件，跨驱动器时通常复制文件。"
+  "Onboarding.Step2.SystemExplain": "同一驱动器内通常移动文件，跨驱动器时通常复制文件。",
+  "FileItem.Deemphasize": "低调显示（降低透明度）",
+  "FileItem.Undeemphasize": "取消低调显示",
+  "Widget.DeemphasizeBox": "整盒低调显示",
+  "Widget.UndeemphasizeBox": "取消整盒低调显示"
 }

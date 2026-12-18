@@ -65,7 +65,8 @@ public sealed partial class DirectStartupService : IStartupService
                 settingsService.SaveDebounced();
             });
         }
-        _readOnly = DeskBoxDataPathService.Current.IsDevelopmentRoot;
+        _readOnly = DeskBoxDataPathService.Current.IsDevelopmentRoot ||
+            DeskBoxDataPathService.Current.IsPortableMode;
 #if DEBUG || DESKBOX_AOT_SMOKE_HARNESS || DESKBOX_PGO_INSTRUMENTATION
         _readOnly = true;
 #endif

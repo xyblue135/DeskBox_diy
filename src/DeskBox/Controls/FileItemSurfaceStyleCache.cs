@@ -1,4 +1,4 @@
-using Microsoft.UI;
+﻿using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -35,6 +35,9 @@ public sealed class FileItemSurfaceStyleCache
     // staying in the same language as the marquee selection rectangle.
     private static readonly Thickness SelectedBorderThickness = new(1);
 
+    /// <summary>Opacity applied to items marked low-key (低调显示).</summary>
+    public const double DeemphasizedOpacity = 0.38;
+
     public void Apply(
         Border border,
         FileItemSurfaceVisualState state,
@@ -42,7 +45,8 @@ public sealed class FileItemSurfaceStyleCache
         bool isSelected,
         bool isCut,
         bool isDropTarget = false,
-        bool isWindowFocused = true)
+        bool isWindowFocused = true,
+        bool isDeemphasized = false)
     {
         bool dark = theme == ElementTheme.Dark;
         EnsureBrushes(dark);
@@ -77,7 +81,7 @@ public sealed class FileItemSurfaceStyleCache
         // selections.
         border.BorderThickness = SelectedBorderThickness;
         border.BorderBrush = isSelected && isWindowFocused ? _selectedBorderBrush : _normalBorderBrush;
-        border.Opacity = isCut ? 0.58 : 1.0;
+        border.Opacity = isCut ? 0.58 : isDeemphasized ? DeemphasizedOpacity : 1.0;
     }
 
     private void EnsureBrushes(bool isDark)

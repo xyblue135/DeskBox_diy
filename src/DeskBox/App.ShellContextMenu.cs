@@ -29,6 +29,14 @@ public partial class App
             return;
         }
 
+        // Portable mode never registers the Sparse MSIX shell package or writes
+        // shell state outside the portable folder, so the whole shell-context-menu
+        // runtime (state writer, IPC command server, sparse package reconcile) stays off.
+        if (DeskBoxDataPathService.Current.IsPortableMode)
+        {
+            return;
+        }
+
         _sparsePackageRegistrar = new DirectShellSparsePackageRegistrar(DistributionService, log: Log);
         _shellMenuStateWriter = new ShellContextMenuStateWriter(
             BuildCurrentShellMenuStateDocument,

@@ -1,4 +1,4 @@
-using DeskBox.Controls;
+﻿using DeskBox.Controls;
 using DeskBox.Features.Todo;
 using DeskBox.Features.Search;
 using DeskBox.Features.Backup;
@@ -697,12 +697,12 @@ public sealed partial class SettingsWindow : Window
         _resizeSettleTimer.Tick -= ResizeSettleTimer_Tick;
         _sectionLayoutSettleTimer.Stop();
         _sectionLayoutSettleTimer.Tick -= SectionLayoutSettleTimer_Tick;
+        if (AboutMaintenancePanel is { } aboutMaintenancePanel)
+        {
+            aboutMaintenancePanel.DataContext = null;
+        }
         ClearSettingsSearchHighlight();
         ClearFeatureSettingsExpanderCallbacks();
-        if (AboutDiagnosticsSubPagePanel is { } aboutDiagSubPage)
-        {
-            aboutDiagSubPage.DataContext = null;
-        }
         if (CapsuleModeSection is not null)
         {
             CapsuleModeSection.ViewModel = null;

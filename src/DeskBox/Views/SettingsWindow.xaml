@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Window
     x:Class="DeskBox.Views.SettingsWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -3515,77 +3515,7 @@
                                         </toolkit:SettingsCard>
                                     </toolkit:SettingsExpander.Items>
                                 </toolkit:SettingsExpander>
-
-                                <toolkit:SettingsCard
-                                    HorizontalContentAlignment="Right"
-                                    svc:Localized.DescriptionKey="Settings.About.FeedbackDescription"
-                                    svc:Localized.HeaderKey="Settings.About.FeedbackTitle"
-                                    svc:InfoTip.TitleKey="Settings.About.FeedbackDescription.InfoTip.Title"
-                                    svc:InfoTip.BodyKey="Settings.About.FeedbackDescription.InfoTip.Description">
-                                    <toolkit:SettingsCard.HeaderIcon>
-                                        <FontIcon Glyph="&#xE715;" />
-                                    </toolkit:SettingsCard.HeaderIcon>
-                                    <controls:WrapFlowPanel HorizontalAlignment="Right" HorizontalSpacing="8" VerticalSpacing="8">
-                                        <Button
-                                            x:Name="ShowFeedbackDialogButton"
-                                            Click="ShowFeedbackDialogButton_Click"
-                                            Style="{StaticResource AccentActionButtonStyle}">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <FontIcon FontSize="16" Glyph="&#xE715;" />
-                                                <TextBlock svc:Localized.Key="Settings.About.FeedbackSendButton" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button
-                                            x:Name="ShowMyFeedbackButton"
-                                            Click="ShowMyFeedbackButton_Click"
-                                            Style="{StaticResource ActionButtonStyle}">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <FontIcon FontSize="16" Glyph="&#xE8A5;" />
-                                                <TextBlock svc:Localized.Key="Settings.About.FeedbackMineButton" />
-                                            </StackPanel>
-                                        </Button>
-                                    </controls:WrapFlowPanel>
-                                </toolkit:SettingsCard>
-
-                                <toolkit:SettingsCard
-                                    x:Name="AboutDiagnosticsEntryCard"
-                                    Click="AboutDiagnosticsEntryCard_Click"
-                                    HorizontalContentAlignment="Right"
-                                    IsClickEnabled="True"
-                                    svc:Localized.DescriptionKey="Settings.About.Diagnostics.Description"
-                                    svc:Localized.HeaderKey="Settings.About.Diagnostics.Title">
-                                    <toolkit:SettingsCard.HeaderIcon>
-                                        <FontIcon Glyph="&#xE9D9;" />
-                                    </toolkit:SettingsCard.HeaderIcon>
-                                </toolkit:SettingsCard>
-                                </StackPanel>
-                            </StackPanel>
-
-                            <StackPanel
-                                x:Name="AboutDiagnosticsSubPagePanel"
-                                Visibility="Collapsed"
-                                Margin="0,8,0,0"
-                                Spacing="4">
-                                <toolkit:SettingsCard
-                                    HorizontalContentAlignment="Right"
-                                    svc:Localized.DescriptionKey="Settings.Diagnostics.ExportTooltip"
-                                    svc:Localized.HeaderKey="Settings.Diagnostics.Export">
-                                    <toolkit:SettingsCard.HeaderIcon>
-                                        <FontIcon Glyph="&#xE74E;" />
-                                    </toolkit:SettingsCard.HeaderIcon>
-                                    <Button
-                                        x:Name="ExportDiagnosticsButton"
-                                        HorizontalAlignment="Right"
-                                        Click="ExportDiagnosticsButton_Click"
-                                        Style="{StaticResource ActionButtonStyle}"
-                                        svc:Localized.ToolTipKey="Settings.Diagnostics.ExportTooltip">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon Glyph="&#xE74E;" FontSize="16" />
-                                            <TextBlock svc:Localized.Key="Settings.Diagnostics.Export" />
-                                        </StackPanel>
-                                    </Button>
-                                </toolkit:SettingsCard>
-
+                                <StackPanel x:Name="AboutMaintenancePanel" Spacing="4">
                                 <toolkit:SettingsCard
                                     ContentAlignment="Vertical"
                                     HorizontalContentAlignment="Stretch"
@@ -3731,8 +3661,10 @@
                                         </Button>
                                     </StackPanel>
                                 </toolkit:SettingsCard>
+                                </StackPanel>
                             </StackPanel>
                         </StackPanel>
+                    </StackPanel>
                     </DataTemplate>
                 </StackPanel.Resources>
 
@@ -3902,21 +3834,7 @@
                             </Button>
                         </toolkit:SettingsCard>
 
-                        <toolkit:SettingsCard
-                            Click="ShowStoreSupportDialogButton_Click"
-                            IsClickEnabled="True" IsActionIconVisible="False"
-                            HorizontalContentAlignment="Right"
-                            Visibility="{Binding StoreSupportCardVisibility}"
-
-                            svc:Localized.HeaderKey="Settings.About.StoreSupportTitle">
-                            <toolkit:SettingsCard.HeaderIcon>
-                                <ImageIcon Source="{x:Bind SupportHeartIcon}" />
-                            </toolkit:SettingsCard.HeaderIcon>
-                            <Button Click="ShowStoreSupportDialogButton_Click" FontWeight="Normal"
-                                Style="{ThemeResource AccentButtonStyle}" Padding="14,5"
-                                svc:Localized.Key="Settings.About.StoreSupportAction" />
-                        </toolkit:SettingsCard>
-                    </StackPanel>
+                                            </StackPanel>
                 </StackPanel>
 
                 </StackPanel>
@@ -3972,107 +3890,6 @@
                             LineHeight="23"
                             TextWrapping="WrapWholeWords"
                             svc:Localized.Key="Settings.Dialog.AboutMeP2" />
-                    </StackPanel>
-
-                    <Border
-                        Padding="14"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource SettingsCardCornerRadius}"
-                        Visibility="{Binding DonationQrCodeVisibility}">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-                            <Border
-                                x:Name="AboutWechatQrContainer"
-                                Width="112"
-                                Height="112"
-                                Padding="6"
-                                Background="White"
-                                CornerRadius="{StaticResource SettingsCardCornerRadius}"
-                                Visibility="{Binding DonationQrCodeVisibility}">
-                                <Image
-                                    Stretch="Uniform" />
-                            </Border>
-                            <StackPanel
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Spacing="6">
-                                <TextBlock
-                                    FontSize="15"
-                                    FontWeight="SemiBold"
-                                    svc:Localized.Key="Settings.About.WechatTitle" />
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    LineHeight="21"
-                                    TextWrapping="WrapWholeWords"
-                                    svc:Localized.Key="Settings.About.WechatDescription" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
-        </ContentDialog>
-
-        <ContentDialog x:Name="SupportDeskBoxDialog" Grid.RowSpan="2"
-            svc:Localized.AutomationNameKey="Settings.Dialog.SupportTitle">
-            <ScrollViewer MaxHeight="560" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <StackPanel x:Name="SupportDialogContent" HorizontalAlignment="Stretch" MaxWidth="480" Spacing="16">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <TextBlock FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"
-                            TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" svc:Localized.Key="Settings.Dialog.SupportTitle" />
-                        <Button Grid.Column="1" Click="CloseSupportDialog_Click" VerticalAlignment="Top"
-                            Style="{ThemeResource SubtleButtonStyle}" Padding="8"
-                            svc:Localized.AutomationNameKey="Settings.Dialog.SupportClose" svc:Localized.ToolTipKey="Settings.Dialog.SupportClose">
-                            <FontIcon FontSize="14" Glyph="&#xE711;" />
-                        </Button>
-                    </Grid>
-                    <StackPanel Spacing="10">
-                        <TextBlock TextWrapping="Wrap" LineHeight="23" svc:Localized.Key="Settings.Dialog.SupportP1" />
-                        <TextBlock TextWrapping="Wrap" LineHeight="23" svc:Localized.Key="Settings.Dialog.SupportP2" />
-                    </StackPanel>
-                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                    <StackPanel Spacing="8">
-                        <TextBlock FontWeight="SemiBold" svc:Localized.Key="Settings.Dialog.SupportMethods" />
-                        <toolkit:SettingsCard Click="OpenMicrosoftStoreButton_Click" IsClickEnabled="True"
-                            svc:Localized.DescriptionKey="Settings.Dialog.SupportStoreDescription"
-                            svc:Localized.AutomationNameKey="Settings.Dialog.SupportStoreButton"
-                            svc:Localized.ToolTipKey="Settings.Dialog.SupportStoreButton">
-                            <toolkit:SettingsCard.Header>
-                                <Image x:Name="SupportStoreBadge" Height="44" Margin="0,0,0,4"
-                                    Stretch="Uniform" HorizontalAlignment="Left" />
-                            </toolkit:SettingsCard.Header>
-                        </toolkit:SettingsCard>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FlyoutBase.AttachedFlyout>
-                                <Flyout x:Name="SupportQrFlyout" Placement="Right">
-                                    <StackPanel Spacing="10">
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                            <TextBlock x:Name="SupportQrHeading" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                            <Button Grid.Column="1" Style="{ThemeResource SubtleButtonStyle}" Padding="7"
-                                                Click="CloseSupportQr_Click" svc:Localized.AutomationNameKey="Settings.Dialog.SupportClose"
-                                                svc:Localized.ToolTipKey="Settings.Dialog.SupportClose">
-                                                <FontIcon FontSize="12" Glyph="&#xE711;" />
-                                            </Button>
-                                        </Grid>
-                                        <Border Width="192" Height="192" Background="White" Padding="8" CornerRadius="8" HorizontalAlignment="Center">
-                                            <Image x:Name="SupportQrImage" Stretch="Uniform" AutomationProperties.LabeledBy="{Binding ElementName=SupportQrHeading}" />
-                                        </Border>
-                                        <TextBlock FontSize="12" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            svc:Localized.Key="Settings.Dialog.SupportQrDescription" />
-                                    </StackPanel>
-                                </Flyout>
-                            </FlyoutBase.AttachedFlyout>
-                            <Button x:Name="WechatSupportOption" Click="ShowSupportQr_Click"
-                                Padding="5" CornerRadius="22" Style="{ThemeResource SubtleButtonStyle}"
-                                svc:Localized.AutomationNameKey="Settings.Dialog.SupportWechat" svc:Localized.ToolTipKey="Settings.Dialog.SupportWechat">
-                                <Image Width="32" Height="32" Source="{x:Bind SupportWechatIcon}" />
-                            </Button>
-                            <Button x:Name="AlipaySupportOption" Click="ShowSupportQr_Click"
-                                Padding="5" CornerRadius="22" Style="{ThemeResource SubtleButtonStyle}"
-                                svc:Localized.AutomationNameKey="Settings.Dialog.SupportAlipay" svc:Localized.ToolTipKey="Settings.Dialog.SupportAlipay">
-                                <Image Width="32" Height="32" Source="{x:Bind SupportAlipayIcon}" />
-                            </Button>
-                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
