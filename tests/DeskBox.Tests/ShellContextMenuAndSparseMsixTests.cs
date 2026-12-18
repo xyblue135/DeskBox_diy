@@ -539,10 +539,10 @@ public sealed class ShellContextMenuAndSparseMsixTests : IDisposable
             backend,
             _ => trustedSignature
                 ? new OfficialPackageSignatureCheckResult(true, 0, "Tianyu Zhu", "D3DD483E2BBF4C05E8AF10F5FA7626CFD3DC3092", string.Empty)
-                : new OfficialPackageSignatureCheckResult(false, unchecked((int)0x800B0100), null, null, "unsigned"),
+                : new OfficialPackageSignatureCheckResult(false, unchecked((int)0x80096010), null, null, "tampered digest"),
             DirectShellSparsePackageRegistrar.TryReadMsixIdentityVersion);
 
-        // 1. Unsigned payload skips cleanly without calling PackageManager.
+        // 1. Tampered/untrusted payload skips cleanly without calling PackageManager.
         SparsePackageReconcileResult unsignedResult = await registrar.ReconcileAsync(enabled: true, appDir);
         Assert.Equal(SparsePackageReconcileStatus.UnsignedOrUntrustedPayload, unsignedResult.Status);
         Assert.Equal(0, backend.RegisterCalls);
@@ -588,6 +588,28 @@ public sealed class ShellContextMenuAndSparseMsixTests : IDisposable
         SparsePackageReconcileResult disabled = await registrar.ReconcileAsync(enabled: false, appDir);
         Assert.Equal(SparsePackageReconcileStatus.DisabledRemoved, disabled.Status);
         Assert.Equal(["TianyuZhu.DeskBox.Shell_1.6.3.0_x64__abcdef"], backend.RemovedPackageFullNames);
+    }
+
+    [Fact]
+    public async Task SparsePackageRegistrar_AcceptsExplicitlyUnsignedForkReleasePayload()
+    {
+        string appDir = Path.Combine(_tempRoot, "app-unsigned");
+        Directory.CreateDirectory(appDir);
+        string msixPath = Path.Combine(appDir, ShellContextMenuConstants.DirectSparseMsixFileName);
+        string dllPath = Path.Combine(appDir, ShellContextMenuConstants.ShellExtensionDllFileName);
+        CreateSyntheticMsixZip(msixPath, "1.6.4.0");
+        await File.WriteAllBytesAsync(dllPath, [0x4D, 0x5A]);
+
+        var backend = new FakeSparsePackageBackend();
+        var registrar = new DirectShellSparsePackageRegistrar(
+            new AppDistributionService(AppDistributionChannel.Direct, isPackaged: false, packageFullName: null),
+            backend,
+            _ => new OfficialPackageSignatureCheckResult(false, unchecked((int)0x800B0100), null, null, "unsigned"),
+            DirectShellSparsePackageRegistrar.TryReadMsixIdentityVersion);
+
+        SparsePackageReconcileResult result = await registrar.ReconcileAsync(enabled: true, appDir);
+        Assert.Equal(SparsePackageReconcileStatus.RegisteredOrUpdated, result.Status);
+        Assert.Equal(1, backend.RegisterCalls);
     }
 
     [Fact]

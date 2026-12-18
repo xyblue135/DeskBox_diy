@@ -28,6 +28,13 @@ public sealed class AuthenticodeTrustVerifierTests : IDisposable
         Assert.False(result.HasAnyValidAuthenticodeSignature);
         Assert.Equal(AuthenticodeTrustVerifier.TrustENoSignature, result.WinTrustStatus);
         Assert.False(string.IsNullOrWhiteSpace(result.FailureReason));
+        // Unsigned fork release payloads are accepted by the release policy;
+        // tampered/untrusted signatures stay refused.
+        Assert.True(AuthenticodeTrustVerifier.IsAcceptableReleaseSignature(result));
+        Assert.False(AuthenticodeTrustVerifier.IsAcceptableReleaseSignature(
+            new AuthenticodeVerificationResult(false, true, AuthenticodeTrustVerifier.TrustEBadDigest, "X", "y", "tampered")));
+        Assert.False(AuthenticodeTrustVerifier.IsAcceptableReleaseSignature(
+            new AuthenticodeVerificationResult(false, false, AuthenticodeTrustVerifier.TrustESubjectNotTrusted, null, null, "untrusted")));
     }
 
     [Fact]

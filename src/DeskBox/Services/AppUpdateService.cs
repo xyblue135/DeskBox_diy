@@ -1217,12 +1217,13 @@ public sealed partial class AppUpdateService : IAppUpdateService
     /// correct hash, so the origin itself has to be pinned.
     /// </summary>
     /// <summary>
-    /// Fork releases are signed with the fork's own Authenticode certificate
-    /// instead of the upstream publisher certificate (CN=Tianyu Zhu).
+    /// Fork releases are either signed with the fork's own Authenticode
+    /// certificate or published unsigned (no certificate configured).
     /// <see cref="AuthenticodeTrustVerifier.IsAcceptableReleaseSignature"/>
-    /// accepts those Windows-trusted signatures, unsigned builds, and the
-    /// upstream official certificate; integrity is additionally anchored by
-    /// the SHA-256 digest GitHub publishes for the pinned fork release asset.
+    /// accepts Windows-trusted signatures, explicitly unsigned fork builds,
+    /// and the upstream official certificate; tampered signatures stay
+    /// refused and integrity is additionally anchored by the SHA-256 digest
+    /// GitHub publishes for the pinned fork release asset.
     /// </summary>
     private static bool IsAcceptableInstallerSignature(AuthenticodeVerificationResult sigResult) =>
         AuthenticodeTrustVerifier.IsAcceptableReleaseSignature(sigResult);

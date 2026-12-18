@@ -1,6 +1,8 @@
 <#
 .SYNOPSIS
-    Builds the signed fork release artifacts for DeskBox_diy (x64 by default):
+    Builds the fork release artifacts for DeskBox_diy (x64 by default). When a
+    signing certificate is supplied the build is signed; without a certificate
+    release.yml runs in unsigned mode (-AllowUnsigned):
       - runs the Full Native AOT retail publish (scripts\publish-aot-retail.ps1)
         and Authenticode-signs every first-party payload with the supplied
         certificate thumbprint;
@@ -19,7 +21,11 @@
     .\scripts\build-fork-release.ps1 -Platform x64 -SignThumbprint $env:SIGNING_THUMBPRINT
 
 .EXAMPLE
-    # Local smoke test, output is unsigned and must never be distributed:
+    # Unsigned release mode (no code-signing certificate configured in CI):
+    .\scripts\build-fork-release.ps1 -Platform x64 -AllowUnsigned
+
+.EXAMPLE
+    # Local smoke test:
     .\scripts\build-fork-release.ps1 -Platform x64 -AllowUnsigned
 #>
 [CmdletBinding()]
@@ -30,7 +36,7 @@ param(
     [string]$DotNetPath = "",
 
     # Thumbprint of a code-signing certificate already in Cert:\CurrentUser\My.
-    # Required unless -AllowUnsigned is explicitly passed (local tests only).
+    # Required unless -AllowUnsigned is explicitly passed (unsigned release mode).
     [string]$SignThumbprint = "",
 
     [string[]]$TimestampUrls = @(
@@ -58,7 +64,7 @@ $platformSegment = if ($Platform -eq "ARM64") { "arm64" } else { "x64" }
 $runtimeIdentifier = if ($Platform -eq "ARM64") { "win-arm64" } else { "win-x64" }
 $signingEnabled = -not [string]::IsNullOrWhiteSpace($SignThumbprint)
 if (-not $signingEnabled -and -not $AllowUnsigned) {
-    throw "A code-signing certificate thumbprint is required (-SignThumbprint). Pass -AllowUnsigned only for local builds that are never distributed."
+    throw "A code-signing certificate thumbprint is required (-SignThumbprint). Pass -AllowUnsigned to build the unsigned fork release."
 }
 if ($signingEnabled) {
     $SignThumbprint = ($SignThumbprint -replace '\s+', '').ToUpperInvariant()

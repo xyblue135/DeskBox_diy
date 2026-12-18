@@ -50,14 +50,18 @@ internal static partial class AuthenticodeTrustVerifier
     /// releases cannot carry the upstream Certum certificate, so they are also
     /// accepted when Authenticode yields a Windows-trusted signature
     /// (WinTrustStatus == 0, i.e. signed with the fork's own trusted
-    /// certificate). Unsigned files and files with a signature that is present
-    /// but not trusted (WinTrustStatus != 0) remain rejected. Installer
-    /// integrity for the fork additionally rests on the SHA-256 digest served
-    /// by GitHub for the pinned xyblue135/DeskBox_diy release asset.
+    /// certificate). Unsigned fork releases (no code-signing certificate
+    /// configured in CI, WinTrustStatus == TRUST_E_NOSIGNATURE with no
+    /// embedded signature) are accepted as well; installer integrity there
+    /// rests on the SHA-256 digest served by the pinned
+    /// xyblue135/DeskBox_diy GitHub release and its HTTPS download origin.
+    /// A signature that is present but rejected or tampered
+    /// (WinTrustStatus != 0) remains refused.
     /// </summary>
     internal static bool IsAcceptableReleaseSignature(in AuthenticodeVerificationResult result) =>
         result.IsTrustedOfficialRelease ||
-        (result.HasAnyValidAuthenticodeSignature && result.WinTrustStatus == 0);
+        (result.HasAnyValidAuthenticodeSignature && result.WinTrustStatus == 0) ||
+        (!result.HasAnyValidAuthenticodeSignature && result.WinTrustStatus == TrustENoSignature);
 
     internal const int TrustENoSignature = unchecked((int)0x800B0100);
     internal const int TrustEProviderUnknown = unchecked((int)0x800B0001);

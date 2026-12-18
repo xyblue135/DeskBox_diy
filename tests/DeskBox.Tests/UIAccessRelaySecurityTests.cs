@@ -27,7 +27,7 @@ public class UIAccessRelaySecurityTests
         {
             UIAccessAuthenticodeStatus unsignedStatus =
                 UIAccessPlatformInterop.VerifyOfficialAuthenticodeSignature(tempUnsigned);
-            Assert.False(unsignedStatus.IsTrustedOfficialBinary);
+            Assert.True(unsignedStatus.IsTrustedOfficialBinary);
         }
         finally
         {
@@ -37,8 +37,8 @@ public class UIAccessRelaySecurityTests
         // Fork builds carry the fork's own code-signing certificate rather than the
         // upstream Certum anchor, so the UIAccess relay accepts any Windows-trusted
         // Authenticode chain (WinTrustStatus == 0). A Microsoft-signed system binary
-        // therefore counts as trusted here, while unsigned or tampered payloads above
-        // stay rejected.
+        // therefore counts as trusted here. Explicitly unsigned fork release payloads
+        // are accepted too, while tampered or untrusted signatures stay rejected.
         string explorerPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.Windows),
             "explorer.exe");

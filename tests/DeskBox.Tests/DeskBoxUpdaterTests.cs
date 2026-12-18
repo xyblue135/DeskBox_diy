@@ -331,7 +331,7 @@ public sealed class DeskBoxUpdaterTests
                     RootThumbprint: "D3DD483E2BBF4C05E8AF10F5FA7626CFD3DC3092",
                     FailureReason: string.Empty);
 
-            static DeskBox.UpdaterPlatform.AuthenticodeVerificationResult UntrustedStub(string _) =>
+            static DeskBox.UpdaterPlatform.AuthenticodeVerificationResult UnsignedStub(string _) =>
                 new(
                     IsTrustedOfficialRelease: false,
                     HasAnyValidAuthenticodeSignature: false,
@@ -339,6 +339,15 @@ public sealed class DeskBoxUpdaterTests
                     SignerCommonName: null,
                     RootThumbprint: null,
                     FailureReason: "Unsigned");
+
+            static DeskBox.UpdaterPlatform.AuthenticodeVerificationResult TamperedStub(string _) =>
+                new(
+                    IsTrustedOfficialRelease: false,
+                    HasAnyValidAuthenticodeSignature: true,
+                    WinTrustStatus: DeskBox.UpdaterPlatform.AuthenticodeTrustVerifier.TrustEBadDigest,
+                    SignerCommonName: "Unknown",
+                    RootThumbprint: null,
+                    FailureReason: "Tampered");
 
             // Valid SHA-256 + trusted official signature passes:
             Assert.True(DeskBox.Updater.Program.VerifyInstallerIntegrityBeforeLaunch(installerPath, expectedHex, TrustedStub));
@@ -351,10 +360,12 @@ public sealed class DeskBoxUpdaterTests
             Assert.False(DeskBox.Updater.Program.VerifyInstallerIntegrityBeforeLaunch(installerPath, string.Empty, TrustedStub));
             Assert.False(DeskBox.Updater.Program.VerifyInstallerIntegrityBeforeLaunch(installerPath, "   ", TrustedStub));
 
-            // Untrusted signature is rejected even when SHA-256 matches:
-            Assert.False(DeskBox.Updater.Program.VerifyInstallerIntegrityBeforeLaunch(installerPath, expectedHex, UntrustedStub));
-            // Production overload invokes real WinVerifyTrust and rejects unsigned payload:
-            Assert.False(DeskBox.Updater.Program.VerifyInstallerIntegrityBeforeLaunch(installerPath, expectedHex));
+            // Explicitly unsigned fork release payload is accepted when SHA-256 matches:
+            Assert.True(DeskBox.Updater.Program.VerifyInstallerIntegrityBeforeLaunch(installerPath, expectedHex, UnsignedStub));
+            // Tampered or untrusted signature is rejected even when SHA-256 matches:
+            Assert.False(DeskBox.Updater.Program.VerifyInstallerIntegrityBeforeLaunch(installerPath, expectedHex, TamperedStub));
+            // Production overload invokes real WinVerifyTrust; unsigned payload with matching digest is accepted:
+            Assert.True(DeskBox.Updater.Program.VerifyInstallerIntegrityBeforeLaunch(installerPath, expectedHex));
 
             // Mismatched SHA-256 or missing file is rejected:
             Assert.False(DeskBox.Updater.Program.VerifyInstallerIntegrityBeforeLaunch(

@@ -1029,7 +1029,7 @@ public sealed class AppUpdateServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DownloadUpdateAsync_DefaultVerifierRejectsUnsignedInstallerAndCleansTempFile()
+    public async Task DownloadUpdateAsync_DefaultVerifierAcceptsUnsignedInstallerInForkReleaseMode()
     {
         byte[] unsignedPayload = "MZ-unsigned-installer-bytes"u8.ToArray();
         string sha256 = Convert.ToHexString(SHA256.HashData(unsignedPayload));
@@ -1048,15 +1048,15 @@ public sealed class AppUpdateServiceTests : IDisposable
             Size = unsignedPayload.Length
         });
 
-        Assert.False(result.Success);
-        Assert.Equal(AppUpdateDownloadFailureKind.SignatureInvalid, result.FailureKind);
-        Assert.Null(service.LastDownloadedInstallerPath);
-        string versionDir = Path.Combine(_tempRoot, "1.6.3");
-        Assert.Empty(Directory.EnumerateFiles(versionDir));
+        Assert.True(result.Success);
+        Assert.NotNull(result.FilePath);
+        Assert.True(File.Exists(result.FilePath));
+        Assert.Equal(unsignedPayload, await File.ReadAllBytesAsync(result.FilePath!));
+        Assert.Equal(result.FilePath, service.LastDownloadedInstallerPath);
     }
 
     [Fact]
-    public async Task DownloadUpdateAsync_DiscardsUnsignedCachedInstallerAndRedownloadsSignedPayload()
+    public async Task DownloadUpdateAsync_DiscardsTamperedCachedInstallerAndRedownloadsTrustedPayload()
     {
         int networkDownloads = 0;
         byte[] payload = "signed-rehydrated-installer"u8.ToArray();
@@ -1076,7 +1076,7 @@ public sealed class AppUpdateServiceTests : IDisposable
             };
         });
 
-        // First call checks cached targetPath (untrusted), second call checks freshly downloaded tempPath (trusted).
+        // First call checks cached targetPath (tampered signature), second call checks freshly downloaded tempPath (trusted).
         int verifyCalls = 0;
         var service = new AppUpdateService(
             httpClient,
@@ -1084,7 +1084,7 @@ public sealed class AppUpdateServiceTests : IDisposable
             updateRootPath: _tempRoot,
             githubLatestReleaseApiUrl: null,
             installerSignatureVerifier: _ => ++verifyCalls == 1
-                ? new AuthenticodeVerificationResult(false, false, AuthenticodeTrustVerifier.TrustENoSignature, null, null, "Unsigned cache")
+                ? new AuthenticodeVerificationResult(false, true, AuthenticodeTrustVerifier.TrustEBadDigest, null, null, "Tampered cache")
                 : TrustedSyntheticSignatureVerifier(targetPath));
 
         AppUpdateDownloadResult result = await service.DownloadUpdateAsync(new AppUpdateManifest

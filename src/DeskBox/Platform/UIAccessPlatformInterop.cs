@@ -366,10 +366,10 @@ internal static partial class UIAccessPlatformInterop
             ? failureReason
             : (result.IsTrustedOfficialRelease ? "ok" : "verification-failed");
 
-        // Fork-signed builds produce a Windows-trusted chain without the
-        // upstream Certum anchor, so a WinTrustStatus of 0 also counts as
-        // trusted here. Unsigned / untrusted binaries stay rejected.
-        bool trustedBinary = result.IsTrustedOfficialRelease || result.WinTrustStatus == 0;
+        // Fork-signed and explicitly unsigned fork release builds are accepted
+        // through the shared release policy; tampered or untrusted signatures
+        // stay rejected.
+        bool trustedBinary = AuthenticodeTrustVerifier.IsAcceptableReleaseSignature(result);
         return new UIAccessAuthenticodeStatus(
             IsTrustedOfficialBinary: trustedBinary,
             WinTrustStatus: result.WinTrustStatus,
