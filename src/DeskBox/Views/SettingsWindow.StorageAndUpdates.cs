@@ -444,11 +444,6 @@ public sealed partial class SettingsWindow
         Services.ShellLaunchService.FireAndForgetOpenPath(ViewModel.OfficialWebsiteLink);
     }
 
-    private void OpenPrivacyPolicyButton_Click(object sender, RoutedEventArgs e)
-    {
-        Services.ShellLaunchService.FireAndForgetOpenPath("https://deskbox.fun/privacy/");
-    }
-
     private void SwitchUpdateRoute_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button anchor) return;

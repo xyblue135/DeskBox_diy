@@ -186,8 +186,6 @@ public sealed partial class SettingsWindow
         FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.Button>("About", "AboutMeButton")!;
     private global::Microsoft.UI.Xaml.Controls.Button AboutWebsiteButton =>
         FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.Button>("About", "AboutWebsiteButton")!;
-    private global::Microsoft.UI.Xaml.Controls.Button AboutPrivacyPolicyButton =>
-        FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.Button>("About", "AboutPrivacyPolicyButton")!;
     private global::Microsoft.UI.Xaml.Controls.Button OneClickUpdateButton =>
         FindCreatedSectionElement<global::Microsoft.UI.Xaml.Controls.Button>("About", "OneClickUpdateButton")!;
     private global::Microsoft.UI.Xaml.Controls.StackPanel UpdateCheckActionsPanel =>

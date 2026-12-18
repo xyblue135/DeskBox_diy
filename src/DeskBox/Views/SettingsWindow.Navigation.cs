@@ -182,16 +182,6 @@ public sealed partial class SettingsWindow
         }
 
         results.AddRange(CreateSettingItemSearchResults());
-        if (TryGetSectionRoute("About", out SettingsSectionRoute aboutRoute))
-        {
-            results.Add(new SettingsSearchResult(
-                "About",
-                _localizationService.T("Settings.About.PrivacyPolicy"),
-                BuildSettingsRouteBreadcrumb(aboutRoute),
-                string.Empty,
-                "About",
-                null));
-        }
 
         _settingsSearchResults = results;
 

@@ -2,7 +2,6 @@
 using System.Globalization;
 using System.Reflection;
 using System.Text;
-using Microsoft.Win32;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DeskBox.Models;
@@ -37,14 +36,6 @@ public sealed class LocalizationService
     }
 
     public string LanguageSetting => LanguageChinese;
-
-    // Deep review R15 (F8 audit): T() runs on the UI thread ~1000x across
-    // tray menus, notifications, and settings construction, and the default
-    // Language=System setting made EVERY call hit the registry (twice for
-    // locales falling through IsEnglish). Cache the effective culture; it
-    // only changes at SetLanguage/NotifyExternalLanguageChange, both of
-    // which bust the cache.
-    private string? _cachedCultureName;
 
     // Chinese-only build: every surface renders Simplified Chinese regardless
     // of the OS UI culture or any previously persisted language value.
@@ -128,7 +119,6 @@ public sealed class LocalizationService
         }
         // RaiseLanguageChanged must always be called, even if SaveDebounced
         // failed, so that the UI updates to the new language immediately.
-        _cachedCultureName = null;
         RaiseLanguageChanged();
         TrimInactiveLocaleDictionaries();
     }
@@ -141,7 +131,6 @@ public sealed class LocalizationService
     /// </summary>
     internal void NotifyExternalLanguageChange()
     {
-        _cachedCultureName = null;
         RaiseLanguageChanged();
         TrimInactiveLocaleDictionaries();
     }
@@ -289,40 +278,6 @@ public sealed class LocalizationService
         return LanguageChinese;
     }
 
-    private static string ResolveSystemLanguage()
-    {
-        string name = CultureInfo.CurrentUICulture.Name;
-        if (name.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
-        {
-            return IsTraditionalChineseCulture(name)
-                ? LanguageChineseTraditional
-                : LanguageChinese;
-        }
-        if (name.StartsWith("ja", StringComparison.OrdinalIgnoreCase))
-            return LanguageJapanese;
-        if (name.StartsWith("de", StringComparison.OrdinalIgnoreCase))
-            return LanguageGerman;
-        if (name.StartsWith("pt", StringComparison.OrdinalIgnoreCase))
-            return LanguagePortuguese;
-        if (name.StartsWith("hi", StringComparison.OrdinalIgnoreCase))
-            return LanguageHindi;
-        if (name.StartsWith("es", StringComparison.OrdinalIgnoreCase))
-            return LanguageSpanish;
-        if (name.StartsWith("fr", StringComparison.OrdinalIgnoreCase))
-            return LanguageFrench;
-        if (name.StartsWith("ar", StringComparison.OrdinalIgnoreCase))
-            return LanguageArabic;
-        if (name.StartsWith("bn", StringComparison.OrdinalIgnoreCase))
-            return LanguageBengali;
-        if (name.StartsWith("ru", StringComparison.OrdinalIgnoreCase))
-            return LanguageRussian;
-        if (name.StartsWith("ko", StringComparison.OrdinalIgnoreCase))
-            return LanguageKorean;
-        if (name.StartsWith("tr", StringComparison.OrdinalIgnoreCase))
-            return LanguageTurkish;
-        return LanguageEnglish;
-    }
-
     internal static bool IsTraditionalChineseCulture(string? cultureName)
     {
         if (string.IsNullOrWhiteSpace(cultureName))
@@ -348,17 +303,6 @@ public sealed class LocalizationService
     private static string ResolveDefaultLanguage()
     {
         return LanguageChinese;
-#if !DESKBOX_STORE
-        string? installLanguage = TryResolveSupportedInstallLanguage(
-            static (keyName, valueName) =>
-                Registry.GetValue(keyName, valueName, null) as string);
-        if (installLanguage is not null)
-        {
-            return installLanguage;
-        }
-#endif
-
-        return ResolveSystemLanguage();
     }
 
     internal static string? TryResolveSupportedInstallLanguage(

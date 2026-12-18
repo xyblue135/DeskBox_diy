@@ -3313,16 +3313,6 @@
                                                                 <TextBlock svc:Localized.Key="Settings.About.Website" />
                                                             </StackPanel>
                                                         </Button>
-                                                        <Button
-                                                            x:Name="AboutPrivacyPolicyButton"
-                                                            Click="OpenPrivacyPolicyButton_Click"
-                                                            Style="{StaticResource ActionButtonStyle}"
-                                                            ToolTipService.ToolTip="https://deskbox.fun/privacy/">
-                                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                <FontIcon FontSize="16" Glyph="&#xEA18;" />
-                                                                <TextBlock svc:Localized.Key="Settings.About.PrivacyPolicy" />
-                                                            </StackPanel>
-                                                        </Button>
                                                     </StackPanel>
                                                 </StackPanel>
                                             </Grid>

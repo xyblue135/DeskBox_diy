@@ -80,7 +80,7 @@ public sealed class WidgetPlacementPlannerTests
             Assert.InRange(result.Y, 7, 28-h);
             foreach (int g in new[] { gap, 0 })
                 if (!Fits(result.X, result.Y, g))
-                    Assert.False(Enumerable.Range(-28, 29-w).Any(x =>
+                    Assert.Empty(Enumerable.Range(-28, 29-w).Where(x =>
                         Enumerable.Range(7, 22-h).Any(y => Fits(x, y, g))));
         }
     }
