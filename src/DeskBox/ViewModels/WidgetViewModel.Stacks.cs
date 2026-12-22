@@ -3705,7 +3705,7 @@ public partial class WidgetViewModel
         }
     }
 
-    private List<StackDisplayUnit> OrderDisplayUnits(
+    private List<StackDisplayUnit> ApplySavedDisplayOrder(
         IReadOnlyList<StackDisplayUnit> units)
     {
         IReadOnlyList<string> activeOrder = GetActiveFolderDisplayOrder();

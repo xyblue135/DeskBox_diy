@@ -1,5 +1,6 @@
 using DeskBox.Controls;
 using DeskBox.Controls.WidgetContents;
+using DeskBox.Models;
 using DeskBox.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -29,9 +30,20 @@ public sealed partial class ContentWidgetWindow
 
         bool CanEdit() => owner.IsActive && panel.IsLoaded;
 
+        // Read/write the live graph instance: a grouped window can still hold
+        // a config object the settings graph has replaced, and the low-key
+        // state lives in that object's metadata.
+        WidgetConfig LiveConfig()
+        {
+            AppSettings appSettings = SettingsService.Settings;
+            return appSettings.Widgets.FirstOrDefault(
+                widget => string.Equals(widget.Id, Config.Id, StringComparison.Ordinal))
+            ?? Config;
+        }
+
         void Commit()
         {
-            SettingsService.UpdateWidget(Config, notifySubscribers: false);
+            SettingsService.UpdateWidget(LiveConfig(), notifySubscribers: false);
             if (CurrentContent is FileWidgetContentAdapter fileAdapter)
             {
                 fileAdapter.RefreshDeemphasizedPresentation();
@@ -45,7 +57,7 @@ public sealed partial class ContentWidgetWindow
             Minimum = Math.Round(WidgetDeemphasizeSettings.MinimumOpacity * 100),
             Maximum = Math.Round(WidgetDeemphasizeSettings.MaximumOpacity * 100),
             StepFrequency = 1,
-            Value = Math.Round(WidgetDeemphasizeSettings.GetOpacity(Config) * 100)
+            Value = Math.Round(WidgetDeemphasizeSettings.GetOpacity(LiveConfig()) * 100)
         };
         string label = T("Widget.Deemphasize.Opacity");
         AutomationProperties.SetName(opacity, label);
@@ -59,7 +71,7 @@ public sealed partial class ContentWidgetWindow
                 return;
             }
 
-            WidgetDeemphasizeSettings.SetOpacityOverride(Config, opacity.Value / 100);
+            WidgetDeemphasizeSettings.SetOpacityOverride(LiveConfig(), opacity.Value / 100);
             Commit();
         };
         panel.Children.Add(caption);
@@ -82,7 +94,7 @@ public sealed partial class ContentWidgetWindow
             syncing = true;
             opacity.Value = Math.Round(WidgetDeemphasizeSettings.DefaultOpacity * 100);
             syncing = false;
-            WidgetDeemphasizeSettings.SetOpacityOverride(Config, null);
+            WidgetDeemphasizeSettings.SetOpacityOverride(LiveConfig(), null);
             ShowOpacity();
             Commit();
             owner.GoBack();

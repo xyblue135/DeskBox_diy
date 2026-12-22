@@ -77,6 +77,16 @@ public sealed class FileStackTransitionRestoreRegressionTests
             "Tracked elements must be restored before the tracking set is cleared.");
     }
 
+    [Fact]
+    public void ReattachedTiles_RestoreTheXamlOpacityAfterStackAnimationCleanup()
+    {
+        string source = ReadSource();
+        string restore = source[IndexOfRequired(source, "private static void RestoreStackAnimationElement(")..];
+        Assert.Contains("visual.Opacity = (float)element.Opacity;", restore, StringComparison.Ordinal);
+        Assert.DoesNotContain("visual.Opacity = 1;", restore, StringComparison.Ordinal);
+        Assert.Contains("fromOpacity: (float)element.Opacity,", source, StringComparison.Ordinal);
+    }
+
     private static string ReadSource() =>
         File.ReadAllText(TestPaths.FromRepository(SourcePath));
 

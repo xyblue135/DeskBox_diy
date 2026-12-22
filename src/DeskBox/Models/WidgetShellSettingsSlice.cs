@@ -17,6 +17,12 @@ public sealed class WidgetShellSettingsSlice
     public double WidgetOpacity { get; set; } = Contracts.WidgetMaterialKinds.DefaultOpacity;
 
     /// <summary>
+    /// Icon opacity applied to "cold palace" (打入冷宫) items: they are sorted
+    /// to the end of the list and dimmed with this global value (0.05 - 0.9).
+    /// </summary>
+    public double ColdPalaceOpacity { get; set; } = 0.4;
+
+    /// <summary>
     /// Material type for widget window backdrops.
     /// Valid values: <c>"Mica"</c>, <c>"MicaAlt"</c>, <c>"Acrylic"</c>,
     /// <c>"AcrylicBase"</c>, <c>"Solid"</c>.

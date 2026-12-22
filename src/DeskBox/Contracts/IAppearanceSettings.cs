@@ -419,7 +419,8 @@ public readonly record struct AppearanceMaterialSettings(
     string CornerPreference,
     string BorderColorMode,
     string BorderStyle,
-    string MicaSource = MicaSourceKinds.Auto);
+    string MicaSource = MicaSourceKinds.Auto,
+    double ColdPalaceOpacity = 0.4);
 
 public readonly record struct AppearanceDensitySettings(
     string LayoutDensity,
@@ -483,6 +484,11 @@ public interface IAppearanceSettings
     // Slider-driven values: normalize, write the raw field, and leave the
     // preview/debounce dance to the shell's SaveAppearanceChange path.
     AppearanceValueUpdate UpdateWidgetOpacity(double value);
+
+    /// <summary>
+    /// Persists the global opacity used to dim "cold palace" (打入冷宫) items.
+    /// </summary>
+    AppearanceValueUpdate UpdateColdPalaceOpacity(double value);
     AppearanceValueUpdate UpdateWidgetMaterialIntensity(double value);
     AppearanceValueUpdate UpdateIconSize(double value);
     AppearanceValueUpdate UpdateTextSize(double value);

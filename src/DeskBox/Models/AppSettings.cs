@@ -398,6 +398,9 @@ public sealed class AppSettings
     /// <inheritdoc cref="WidgetShellSettingsSlice.WidgetOpacity"/>
     public double WidgetOpacity { get => WidgetShell.WidgetOpacity; set => WidgetShell.WidgetOpacity = value; }
 
+    /// <inheritdoc cref="WidgetShellSettingsSlice.ColdPalaceOpacity"/>
+    public double ColdPalaceOpacity { get => WidgetShell.ColdPalaceOpacity; set => WidgetShell.ColdPalaceOpacity = value; }
+
     /// <inheritdoc cref="WidgetShellSettingsSlice.WidgetMaterialType"/>
     public string WidgetMaterialType { get => WidgetShell.WidgetMaterialType; set => WidgetShell.WidgetMaterialType = value; }
 

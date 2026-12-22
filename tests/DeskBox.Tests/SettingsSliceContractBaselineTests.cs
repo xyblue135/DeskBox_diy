@@ -439,6 +439,7 @@ public sealed class SettingsSliceContractBaselineTests
         "defaultWidgetWidth",
         "defaultWidgetHeight",
         "widgetOpacity",
+        "coldPalaceOpacity",
         "widgetMaterialType",
         "widgetMaterialIntensity",
         "widgetForegroundMode",

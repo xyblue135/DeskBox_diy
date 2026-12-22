@@ -47,7 +47,8 @@ public sealed class AppearanceSettingsCoordinator : IAppearanceSettings
                 shell.WidgetCornerPreference),
             WidgetBorderKinds.NormalizeColorMode(shell.WidgetBorderColorMode),
             WidgetBorderKinds.NormalizeStyle(shell.WidgetBorderStyle),
-            MicaSourceKinds.Normalize(shell.WidgetMicaSource));
+            MicaSourceKinds.Normalize(shell.WidgetMicaSource),
+            shell.ColdPalaceOpacity);
     }
 
     public FileIconProfile? ReadFileProfile() => _settings.Settings.FileWidget.FileIconProfile;
@@ -159,6 +160,29 @@ public sealed class AppearanceSettingsCoordinator : IAppearanceSettings
         }
 
         _settings.Settings.WidgetShell.WidgetOpacity = normalized;
+        return AppearanceValueUpdate.CommittedValue(normalized);
+    }
+
+    public AppearanceValueUpdate UpdateColdPalaceOpacity(double value)
+    {
+        ThrowIfStopped();
+        if (!double.IsFinite(value))
+        {
+            return AppearanceValueUpdate.Rejected(
+                _settings.Settings.WidgetShell.ColdPalaceOpacity);
+        }
+
+        double normalized = Normalize(
+            value,
+            0.02d,
+            WidgetDeemphasizeSettings.MinimumOpacity,
+            WidgetDeemphasizeSettings.MaximumOpacity);
+        if (NeedsReentry(normalized, value))
+        {
+            return AppearanceValueUpdate.NeedsNormalization(normalized);
+        }
+
+        _settings.Settings.WidgetShell.ColdPalaceOpacity = normalized;
         return AppearanceValueUpdate.CommittedValue(normalized);
     }
 

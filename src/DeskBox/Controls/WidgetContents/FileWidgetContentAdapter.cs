@@ -307,7 +307,16 @@ public sealed class FileWidgetContentAdapter :
     /// </summary>
     internal void RefreshDeemphasizedPresentation()
     {
-        Surface?.RefreshDeemphasizedPresentationOnLifecycle();
+        if (Surface is not { } surface)
+        {
+            return;
+        }
+
+        surface.RefreshDeemphasizedPresentationOnLifecycle();
+        // The cached member is re-attached before its recycled containers
+        // settle; paint once more after layout so the tiles ListView realizes
+        // without another Loaded keep their low-key opacity.
+        surface.QueueDeemphasizedPresentationRefresh();
     }
 
     public override void OnWindowVisibilityChanged(bool visible)

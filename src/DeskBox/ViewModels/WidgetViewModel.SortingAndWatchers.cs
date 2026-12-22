@@ -12,6 +12,9 @@ namespace DeskBox.ViewModels;
 
 public partial class WidgetViewModel
 {
+    /// <summary>Cold-palace membership for the sort pass in flight.</summary>
+    private HashSet<WidgetItem>? _coldPalaceItems;
+
     internal readonly record struct FolderSortStateSnapshot(
         bool IsSubfolder,
         string SubfolderScopeKey,
@@ -558,34 +561,105 @@ public partial class WidgetViewModel
 
     private void SortItems()
     {
-        // Manual mode: never auto-sort; preserve user-defined order.
         if (EffectiveSortMode == WidgetSortMode.Manual)
         {
             NormalizeSortOrder();
             return;
         }
 
-        var sortedItems = Items.ToList();
-        sortedItems.Sort(CompareItems);
-        using (DeferStackDisplayRebuild())
+        _coldPalaceItems = BuildColdPalaceSet();
+        try
         {
-            for (int targetIndex = 0; targetIndex < sortedItems.Count; targetIndex++)
+            var sortedItems = Items.ToList();
+            sortedItems.Sort(CompareItems);
+            using (DeferStackDisplayRebuild())
             {
-                var item = sortedItems[targetIndex];
-                if (targetIndex < Items.Count && ReferenceEquals(Items[targetIndex], item))
+                for (int targetIndex = 0; targetIndex < sortedItems.Count; targetIndex++)
                 {
-                    continue;
+                    var item = sortedItems[targetIndex];
+                    if (targetIndex < Items.Count && ReferenceEquals(Items[targetIndex], item))
+                    {
+                        continue;
+                    }
+
+                    int currentIndex = Items.IndexOf(item);
+                    if (currentIndex >= 0 && currentIndex != targetIndex)
+                    {
+                        Items.Move(currentIndex, targetIndex);
+                    }
                 }
 
-                int currentIndex = Items.IndexOf(item);
-                if (currentIndex >= 0 && currentIndex != targetIndex)
+                NormalizeSortOrder();
+            }
+        }
+        finally
+        {
+            _coldPalaceItems = null;
+        }
+    }
+
+    /// <summary>Cold-palace membership for the current sort pass.</summary>
+    private bool IsColdPalaceItem(WidgetItem item)
+    {
+        if (_coldPalaceItems is { } coldSet)
+        {
+            return coldSet.Contains(item);
+        }
+
+        return IsColdPalaceItem(DeemphasizedPaths, item);
+    }
+
+    private HashSet<WidgetItem> BuildColdPalaceSet()
+    {
+        var set = new HashSet<WidgetItem>(ReferenceEqualityComparer.Instance);
+        HashSet<string> paths = DeemphasizedPaths;
+        if (paths.Count == 0)
+        {
+            return set;
+        }
+
+        foreach (WidgetItem item in Items)
+        {
+            if (IsColdPalaceItem(paths, item))
+            {
+                set.Add(item);
+            }
+        }
+
+        return set;
+    }
+
+    /// <summary>
+    /// A stack joins the cold palace only when every member does, so the
+    /// divider never splits a stack from its expansion.
+    /// </summary>
+    private static bool IsColdPalaceItem(HashSet<string> paths, WidgetItem item)
+    {
+        if (paths.Count == 0)
+        {
+            return false;
+        }
+
+        if (item is WidgetStackItem stack)
+        {
+            if (stack.Members.Count == 0)
+            {
+                return false;
+            }
+
+            foreach (WidgetItem member in stack.Members)
+            {
+                if (!IsColdPalaceItem(paths, member))
                 {
-                    Items.Move(currentIndex, targetIndex);
+                    return false;
                 }
             }
 
-            NormalizeSortOrder();
+            return true;
         }
+
+        return !string.IsNullOrWhiteSpace(item.Path) &&
+            paths.Contains(WidgetDeemphasizeSettings.NormalizePath(item.Path));
     }
 
     private FolderWatcherService EnsurePrimaryFolderWatcher()
@@ -1360,9 +1434,51 @@ public partial class WidgetViewModel
 
     private void NormalizeSortOrder()
     {
+        RefreshColdPalaceFlags();
+        // Drag/drop and watcher inserts also normalize before persisting.
+        // Stack views partition whole display units in OrderDisplayUnits.
+        if (!UsesStackProjection && DeemphasizedPaths.Count > 0 &&
+            EffectiveSortMode == WidgetSortMode.Manual)
+        {
+            using var defer = DeferStackDisplayRebuild();
+            int tail = Items.Count;
+            for (int i = Items.Count - 1; i >= 0; i--)
+            {
+                if (!Items[i].IsColdPalace)
+                {
+                    continue;
+                }
+
+                tail--;
+                if (i != tail)
+                {
+                    Items.Move(i, tail);
+                }
+            }
+        }
+
         for (int index = 0; index < Items.Count; index++)
         {
             Items[index].SortOrder = index;
+        }
+    }
+
+    /// <summary>
+    /// Stamps the cold-palace flag onto every item so tile painting can read
+    /// the state from the item instead of matching a path against whichever
+    /// view model happens to be current while a recycled container is bound.
+    /// </summary>
+    internal void RefreshColdPalaceFlags()
+    {
+        HashSet<string> paths = DeemphasizedPaths;
+        bool any = paths.Count > 0;
+        foreach (WidgetItem item in Items)
+        {
+            bool cold = any && IsColdPalaceItem(paths, item);
+            if (item.IsColdPalace != cold)
+            {
+                item.IsColdPalace = cold;
+            }
         }
     }
 
@@ -1524,6 +1640,14 @@ public partial class WidgetViewModel
 
     private int CompareItems(WidgetItem left, WidgetItem right)
     {
+        // Cold palace sorts after everything, in every mode and direction.
+        bool leftCold = IsColdPalaceItem(left);
+        bool rightCold = IsColdPalaceItem(right);
+        if (leftCold != rightCold)
+        {
+            return leftCold ? 1 : -1;
+        }
+
         if (left.IsFolder != right.IsFolder)
         {
             return left.IsFolder ? -1 : 1;

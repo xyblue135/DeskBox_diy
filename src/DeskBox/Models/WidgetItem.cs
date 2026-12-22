@@ -89,6 +89,15 @@ public partial class WidgetItem : ObservableObject
     [ObservableProperty]
     public partial int SortOrder { get; set; }
 
+    /// <summary>
+    /// True when this item belongs to the "cold palace" (打入冷宫) of its
+    /// widget. Stored on the item itself so a repaint always uses the owning
+    /// member's state, even when a recycled tile still points at a stale
+    /// view model during a group member switch.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsColdPalace { get; set; }
+
     /// <summary>Whether the item is currently selected inside the widget.</summary>
     [ObservableProperty]
     public partial bool IsSelected { get; set; }

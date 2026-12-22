@@ -40,6 +40,48 @@ public sealed class WidgetStackManualOrderPersistenceTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LowKeyItems_StayLastAcrossSortAndManualReorder(bool enableStacks)
+    {
+        var settings = await CreateManualStackSettingsAsync(Path.Combine(_tempRoot, "settings"));
+        settings.Settings.FileStacksEnabled = enableStacks;
+        var files = new FileService();
+        string folder = Directory.CreateDirectory(Path.Combine(_tempRoot, "files")).FullName;
+        foreach (string name in new[] { "a", "b", "c", "d" })
+        {
+            await File.WriteAllTextAsync(Path.Combine(folder, name + ".txt"), name);
+        }
+
+        var config = new WidgetConfig
+        {
+            MappedFolderPath = folder,
+            FollowsDefaultStoragePath = false,
+            SortMode = WidgetSortMode.Name
+        };
+        WidgetDeemphasizeSettings.ToggleItemDeemphasized(config, Path.Combine(folder, "a.txt"));
+        settings.Settings.Widgets.Add(config);
+        using var vm = new WidgetViewModel(
+            config, files, TestOrganizerServices.Create(settings, files), settings, dispatcherQueue: null);
+        await vm.InitializeAsync();
+        Assert.Equal(["b", "c", "d", "a"], GetVisibleNames(vm));
+
+        vm.ToggleItemDeemphasized(vm.Items.Single(item => item.Name == "c"));
+        Assert.Equal(["b", "d", "a", "c"], GetVisibleNames(vm));
+        vm.SetSortMode(WidgetSortMode.Name, descending: true);
+        Assert.Equal(["d", "b", "c", "a"], GetVisibleNames(vm));
+
+        vm.SetSortMode(WidgetSortMode.Manual);
+        var last = vm.VisibleItems.Last();
+        Assert.True(enableStacks
+            ? vm.MoveVisibleItemForReorder(last, visibleInsertionIndex: 0)
+            : vm.MoveItemsForReorder([last], targetIndex: 0));
+        vm.PersistManualOrder();
+        Assert.Equal(["d", "b", "a", "c"], GetVisibleNames(vm));
+        Assert.Equal(GetVisibleNames(vm), config.Items.Select(i => Path.GetFileNameWithoutExtension(i.Path)));
+    }
+
     [Fact]
     public async Task ManualSortOrder_SurvivesFeedback944StackDissolveRestackAndColdRestart()
     {

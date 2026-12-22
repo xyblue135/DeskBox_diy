@@ -3745,25 +3745,30 @@ public sealed partial class FileSurfaceContent
         WidgetItem? item =
             FileItemSurface.FindOwner(border)?.DataContext as WidgetItem ??
             border.DataContext as WidgetItem;
+        if (item is null)
+        {
+            // A recycled container can raise this before its data context is
+            // rebound; the tile owns its opacity, so leave it untouched.
+            return;
+        }
+
         FileItemSurface? surface = FileItemSurface.FindOwner(border);
         FileTransferPathState transferState = GetTransferState(item);
         surface?.SetTransferState(
             transferState,
             GetTransferStatusText(transferState));
         ListViewBase activeView = GetActiveItemsView();
-        bool isSelected = item is not null &&
-                          item is not WidgetStackItem &&
+        bool isSelected = item is not WidgetStackItem &&
                           activeView.SelectedItems.Contains(item);
         _itemSurfaceStyleCache.Apply(
             border,
             state,
             Root.ActualTheme,
             isSelected,
-            item?.IsCut == true,
             isDropTarget: state == FileItemSurfaceVisualState.DropTarget,
-            isWindowFocused: IsSurfaceWindowKeyboardFocused(),
-            isDeemphasized: ViewModel.IsPathDeemphasized(item?.Path),
-            deemphasizedOpacity: ViewModel.DeemphasizedOpacity);
+            isWindowFocused: IsSurfaceWindowKeyboardFocused());
+        // Opacity belongs to the tile; this only re-asserts it in place.
+        surface?.RefreshLowKeyOpacity();
     }
 
     private void ApplyStackSurfaceVisual(

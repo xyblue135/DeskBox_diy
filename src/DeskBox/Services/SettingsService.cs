@@ -605,8 +605,7 @@ public const int DefaultSearchMaxResults = 100;
         settings.DisplayWidgetChromeMode = WidgetChromeModeOverlay;
         settings.InteractiveWidgetChromeMode = WidgetChromeModeStandard;
         settings.WidgetCollapseBehavior = WidgetCollapseBehaviorExpanded;
-        settings.WidgetGroupDefaultNavigationStyle =
-            WidgetGroupNavigationStyles.Tabs;
+        settings.WidgetGroupDefaultNavigationStyle = WidgetGroupNavigationStyles.Tabs;
         settings.WidgetGroupDefaultTitleDisplayMode =
             WidgetGroupTitleDisplayModes.IconAndText;
         settings.WidgetGroupWheelSwitchEnabled = true;
@@ -640,6 +639,7 @@ public const int DefaultSearchMaxResults = 100;
         settings.WidgetShell.WidgetCompactCustomHeight = 0;
         settings.WidgetShell.FileGridSnapEnabled = false;
         settings.WidgetOpacity = DefaultWidgetOpacity;
+        settings.ColdPalaceOpacity = WidgetDeemphasizeSettings.DefaultColdPalaceOpacity;
         settings.IconSize = DefaultIconSize;
         settings.TextSize = DefaultTextSize;
         settings.LayoutDensityScale = DefaultLayoutDensityScale;
@@ -2694,6 +2694,7 @@ settings.FocusClickedWidgetOnRaise = false;
             changed = true;
         }
 
+        changed |= WidgetDeemphasizeSettings.NormalizeColdPalaceOpacity(settings.WidgetShell);
         if (settings.WidgetCornerPreference is not (
             WidgetCornerPreferenceSquare or
             WidgetCornerPreferenceSmall or

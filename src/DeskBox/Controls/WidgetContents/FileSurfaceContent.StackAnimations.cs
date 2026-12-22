@@ -190,7 +190,7 @@ public sealed partial class FileSurfaceContent
         {
             StartStackElementAnimation(
                 element,
-                fromOpacity: 1,
+                fromOpacity: (float)element.Opacity,
                 toOpacity: 0,
                 fromScale: 1,
                 toScale: 0.96f,
@@ -349,7 +349,10 @@ public sealed partial class FileSurfaceContent
             // Freshly realized containers do not have the optional
             // Translation property until their first stack animation.
         }
-        visual.Opacity = 1;
+        // Loaded/Unloaded also run for cached group members. A composition
+        // write bypasses XAML, so restoring 1 would leave a dimmed or cut
+        // tile opaque even when its unchanged XAML opacity is still correct.
+        visual.Opacity = (float)element.Opacity;
         visual.Scale = Vector3.One;
         visual.Properties.InsertVector3(
             "Translation",

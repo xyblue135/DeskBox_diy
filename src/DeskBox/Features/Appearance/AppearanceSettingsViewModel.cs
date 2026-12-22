@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DeskBox.Contracts;
 using DeskBox.Models;
+using DeskBox.Services;
 
 namespace DeskBox.Features.Appearance;
 
@@ -172,6 +173,7 @@ public sealed partial class AppearanceSettingsViewModel : ObservableObject
     private double _opacityBeforeTransparent = WidgetMaterialKinds.DefaultOpacity;
     private string _materialType = WidgetMaterialKinds.Acrylic;
     private double _widgetOpacity;
+    private double _coldPalaceOpacity = WidgetDeemphasizeSettings.DefaultColdPalaceOpacity;
     private double _materialIntensity;
     private string _cornerPreference = WidgetCornerKinds.Round;
     private string _borderColorMode = WidgetBorderKinds.ColorNeutral;
@@ -640,6 +642,43 @@ public sealed partial class AppearanceSettingsViewModel : ObservableObject
 
     public string WidgetOpacityValueText =>
         $"{Math.Round((1.0 - _widgetOpacity) * 100):0}%";
+
+    /// <summary>
+    /// UI-facing transparency for "cold palace" (打入冷宫) items. 0% renders
+    /// them normally, higher values dim them more; the slider binds to this.
+    /// </summary>
+    public double ColdPalaceTransparency
+    {
+        get => 1.0 - _coldPalaceOpacity;
+        set
+        {
+            double opacity = 1.0 - Math.Clamp(value, 0.0, 1.0);
+            if (Math.Abs(opacity - _coldPalaceOpacity) <= EqualityEpsilon)
+            {
+                return;
+            }
+
+            _coldPalaceOpacity = opacity;
+            OnPropertyChanged(nameof(ColdPalaceTransparency));
+            OnPropertyChanged(nameof(ColdPalaceOpacityValueText));
+            if (_isSyncingPresentation)
+            {
+                return;
+            }
+
+            AppearanceValueUpdate update = _settings.UpdateColdPalaceOpacity(_coldPalaceOpacity);
+            if (!update.Committed)
+            {
+                ColdPalaceTransparency = 1.0 - update.Value;
+                return;
+            }
+
+            AppearanceValueCommitted?.Invoke();
+        }
+    }
+
+    public string ColdPalaceOpacityValueText =>
+        $"{Math.Round((1.0 - _coldPalaceOpacity) * 100):0}%";
 
     public double MaterialIntensity
     {
@@ -2112,6 +2151,7 @@ public sealed partial class AppearanceSettingsViewModel : ObservableObject
 
             MaterialType = material.MaterialType;
             WidgetTransparency = 1.0 - material.Opacity;
+            ColdPalaceTransparency = 1.0 - material.ColdPalaceOpacity;
             MaterialIntensity = material.MaterialIntensity;
             MicaSource = material.MicaSource;
             CornerPreference = material.CornerPreference;

@@ -6134,12 +6134,14 @@
   "Clipboard.Settings.ClearAndReset": "清空并重置",
   "Widget.Empty.FolderUnavailable": "无法访问此文件夹。",
   "Onboarding.Step2.SystemExplain": "同一驱动器内通常移动文件，跨驱动器时通常复制文件。",
-  "FileItem.Deemphasize": "低调显示（降低透明度）",
-  "FileItem.Undeemphasize": "取消低调显示",
+  "FileItem.Deemphasize": "打入冷宫（自动排到最后）",
+  "FileItem.Undeemphasize": "移出冷宫",
   "Widget.DeemphasizeBox": "整盒低调显示",
   "Widget.UndeemphasizeBox": "取消整盒低调显示",
-  "Widget.Deemphasize.Title": "低调显示",
-  "Widget.Deemphasize.Description": "调整低调显示时图标淡化的程度，仅对当前格子生效；合并成格子组后各成员分别保存。",
+  "Widget.Deemphasize.Title": "整盒低调显示",
+  "Widget.Deemphasize.Description": "调整整盒低调显示时图标淡化的程度，仅对当前格子生效；合并成格子组后各成员分别保存。单项请用「打入冷宫」。",
   "Widget.Deemphasize.Opacity": "不透明度",
-  "Widget.Deemphasize.Reset": "恢复默认（{0}%）"
+  "Widget.Deemphasize.Reset": "恢复默认（{0}%）",
+  "Settings.ColdPalaceOpacity.Title": "冷宫透明度",
+  "Settings.ColdPalaceOpacity.Description": "打入冷宫的文件自动排到末尾，并按这里的透明度淡化；0% 为正常显示。"
 }

@@ -563,6 +563,9 @@ public sealed partial class FileItemSurface : UserControl, INotifyPropertyChange
             }
 
             surface.NotifyPresentationChanged();
+            // LayoutContext arrives with the template binding, sometimes after
+            // the data context: recompute so the first frame is already dim.
+            surface.RefreshLowKeyOpacity();
         }
     }
 
@@ -592,6 +595,7 @@ public sealed partial class FileItemSurface : UserControl, INotifyPropertyChange
             new FileItemSurfaceVisualStateChangedEventArgs(_visualState));
         OnPropertyChanged(nameof(VisualState));
         NotifyPresentationChanged();
+        RefreshLowKeyOpacity();
     }
 
     private void NotifyPresentationChanged()
@@ -621,6 +625,7 @@ public sealed partial class FileItemSurface : UserControl, INotifyPropertyChange
         _pointerFeedback.ResetForReuse();
         SetVisualState(FileItemSurfaceVisualState.Normal);
         NotifyPresentationChanged();
+        RefreshLowKeyOpacity();
     }
 
     private void SurfaceBorder_Unloaded(object sender, RoutedEventArgs e)
@@ -644,6 +649,44 @@ public sealed partial class FileItemSurface : UserControl, INotifyPropertyChange
         SetOpeningState(false, string.Empty);
         _pointerFeedback.ResetForReuse();
         SetVisualState(FileItemSurfaceVisualState.Normal);
+    }
+
+    /// <summary>
+    /// Opacity of an item cut to the clipboard (Ctrl+X), mirroring the transfer
+    /// affordance the tile shows while the cut is pending.
+    /// </summary>
+    internal const double CutOpacity = 0.58;
+
+    /// <summary>
+    /// The tile owns its low-key (低调/冷宫) and cut opacity instead of a host
+    /// pass painting it from outside: every realization, recycle, theme flip
+    /// and group-member re-host recomputes it from the bound item, so a view
+    /// re-parented by a group switch can never stay fully opaque while the
+    /// state still lives in the config metadata. An unbound (recycled)
+    /// container keeps its last value; the next DataContext binding recomputes.
+    /// </summary>
+    internal void RefreshLowKeyOpacity()
+    {
+        if (SurfaceBorder is null || DataContext is not WidgetItem item)
+        {
+            return;
+        }
+
+        double opacity = item.IsCut ? CutOpacity : 1.0;
+        if (!item.IsCut && LayoutContext is { } viewModel)
+        {
+            (bool isDeemphasized, double deemphasizedOpacity) =
+                viewModel.GetDeemphasizeStyle(item.Path, item.IsColdPalace);
+            if (isDeemphasized && double.IsFinite(deemphasizedOpacity))
+            {
+                opacity = Math.Clamp(deemphasizedOpacity, 0, 1);
+            }
+        }
+
+        if (Math.Abs(SurfaceBorder.Opacity - opacity) > 0.001)
+        {
+            SurfaceBorder.Opacity = opacity;
+        }
     }
 
     private void SurfaceBorder_PointerEntered(object sender, PointerRoutedEventArgs e)

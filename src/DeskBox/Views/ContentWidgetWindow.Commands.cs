@@ -890,7 +890,13 @@ public sealed partial class ContentWidgetWindow
 
         if (_config.WidgetKind == WidgetKind.File)
         {
-            bool boxDeemphasized = WidgetDeemphasizeSettings.IsBoxDeemphasized(_config);
+            // The menu and the toggle must read/write the live graph instance:
+            // a group member's window can still hold a config object the
+            // settings graph has replaced, and low-key flags live in metadata.
+            AppSettings liveSettings = SettingsService.Settings;
+            WidgetConfig liveConfig = liveSettings.Widgets.FirstOrDefault(
+                widget => string.Equals(widget.Id, _config.Id, StringComparison.Ordinal)) ?? _config;
+            bool boxDeemphasized = WidgetDeemphasizeSettings.IsBoxDeemphasized(liveConfig);
             var deemphasizeBox = new MenuFlyoutItem
             {
                 Text = menuLocalization.T(boxDeemphasized
@@ -900,19 +906,21 @@ public sealed partial class ContentWidgetWindow
             };
             deemphasizeBox.Click += (_, _) =>
             {
-                bool enabled = !WidgetDeemphasizeSettings.IsBoxDeemphasized(_config);
+                AppSettings appSettings = SettingsService.Settings;
+                WidgetConfig target = appSettings.Widgets.FirstOrDefault(
+                    widget => string.Equals(widget.Id, _config.Id, StringComparison.Ordinal)) ?? liveConfig;
+                bool enabled = !WidgetDeemphasizeSettings.IsBoxDeemphasized(target);
                 // Merged members share one window; "整盒低调显示" dims every
                 // member of the group, so switching tabs keeps the low-key
                 // presentation instead of only the active member.
-                List<WidgetConfig> targets = [_config];
-                AppSettings appSettings = SettingsService.Settings;
+                List<WidgetConfig> targets = [target];
                 WidgetGroupConfig? group = WidgetGroupSettings.FindByMember(
-                    appSettings, _config.Id);
+                    appSettings, target.Id);
                 if (group is not null)
                 {
                     foreach (string memberId in group.MemberIds)
                     {
-                        if (string.Equals(memberId, _config.Id, StringComparison.Ordinal))
+                        if (string.Equals(memberId, target.Id, StringComparison.Ordinal))
                         {
                             continue;
                         }
@@ -926,9 +934,9 @@ public sealed partial class ContentWidgetWindow
                     }
                 }
 
-                foreach (WidgetConfig target in targets)
+                foreach (WidgetConfig memberTarget in targets)
                 {
-                    WidgetDeemphasizeSettings.SetBoxDeemphasized(target, enabled);
+                    WidgetDeemphasizeSettings.SetBoxDeemphasized(memberTarget, enabled);
                 }
 
                 SettingsService.UpdateWidgetsBatch(targets);

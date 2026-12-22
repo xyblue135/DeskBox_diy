@@ -607,6 +607,14 @@ public sealed partial class ContentWidgetWindow
 
         internal IWidgetContent? OutgoingContent => _hostTransition.OutgoingContent;
 
+        private void ReassertIncomingDeemphasizedPresentation()
+        {
+            if (IncomingContent is FileWidgetContentAdapter fileAdapter)
+            {
+                fileAdapter.RefreshDeemphasizedPresentation();
+            }
+        }
+
         internal void Complete()
         {
             CompleteCore();
@@ -637,6 +645,10 @@ public sealed partial class ContentWidgetWindow
                     forward,
                     CancellationToken.None);
                 _hostTransition.Complete();
+                // Only now is the incoming member fully hosted: re-assert its
+                // low-key opacity so the post-switch layout pass cannot leave
+                // its dimmed tiles opaque.
+                ReassertIncomingDeemphasizedPresentation();
                 // The persistent group HWND never changes, so a pointer that
                 // stayed over the capsule will not naturally enter the newly
                 // hosted member. Re-arm Smart hover after the visual swap has
@@ -680,6 +692,7 @@ public sealed partial class ContentWidgetWindow
                     _targetDescriptor,
                     IncomingContent);
                 _hostTransition.Complete();
+                ReassertIncomingDeemphasizedPresentation();
                 _isCompleted = true;
             }
             catch

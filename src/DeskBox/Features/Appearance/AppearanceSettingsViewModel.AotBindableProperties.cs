@@ -122,6 +122,8 @@ namespace DeskBox.Features.Appearance;
     nameof(WidgetBackgroundDimValueText),
     nameof(WidgetBackgroundMode),
     nameof(WidgetBackgroundUnifiedFit),
+    nameof(ColdPalaceOpacityValueText),
+    nameof(ColdPalaceTransparency),
     nameof(WidgetOpacityValueText),
     nameof(WidgetTextShadowEnabled),
     nameof(WidgetTransparency),

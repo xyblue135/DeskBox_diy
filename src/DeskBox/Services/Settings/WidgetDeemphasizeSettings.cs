@@ -27,9 +27,31 @@ public static class WidgetDeemphasizeSettings
     /// <summary>Opacity applied when a widget has no explicit override.</summary>
     public const double DefaultOpacity = 0.38;
 
+    /// <summary>Default global opacity for cold-palace (打入冷宫) items.</summary>
+    public const double DefaultColdPalaceOpacity = 0.4;
+
     /// <summary>Range accepted for the adjustable low-key opacity.</summary>
     public const double MinimumOpacity = 0.05;
     public const double MaximumOpacity = 0.90;
+
+    /// <summary>
+    /// Clamps the global cold-palace opacity in place and reports whether it
+    /// moved, so the settings normalization pass can flag the change.
+    /// </summary>
+    public static bool NormalizeColdPalaceOpacity(WidgetShellSettingsSlice shell)
+    {
+        ArgumentNullException.ThrowIfNull(shell);
+        double clamped = double.IsFinite(shell.ColdPalaceOpacity)
+            ? Math.Clamp(shell.ColdPalaceOpacity, MinimumOpacity, MaximumOpacity)
+            : DefaultColdPalaceOpacity;
+        if (Math.Abs(shell.ColdPalaceOpacity - clamped) <= 0.0001)
+        {
+            return false;
+        }
+
+        shell.ColdPalaceOpacity = clamped;
+        return true;
+    }
 
     /// <summary>
     /// Resolves the opacity used to render low-key items in this widget:

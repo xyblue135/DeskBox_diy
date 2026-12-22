@@ -67,7 +67,10 @@ public sealed class WidgetStyleProjectionContractTests
         "widgetBackgroundUnifiedFit",
         // Pure visual device preference (schema v11) — syncs nothing the
         // remote side could not re-derive locally.
-        "widgetTextShadowEnabled"
+        "widgetTextShadowEnabled",
+        // Global cold-palace dim level: a per-device readability preference,
+        // like text shadow, not a style the backup should carry.
+        "coldPalaceOpacity"
     };
 
     /// <summary>

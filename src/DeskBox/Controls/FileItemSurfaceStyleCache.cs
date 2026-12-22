@@ -35,19 +35,13 @@ public sealed class FileItemSurfaceStyleCache
     // staying in the same language as the marquee selection rectangle.
     private static readonly Thickness SelectedBorderThickness = new(1);
 
-    /// <summary>Default opacity applied to items marked low-key (低调显示).</summary>
-    public const double DeemphasizedOpacity = 0.38;
-
     public void Apply(
         Border border,
         FileItemSurfaceVisualState state,
         ElementTheme theme,
         bool isSelected,
-        bool isCut,
         bool isDropTarget = false,
-        bool isWindowFocused = true,
-        bool isDeemphasized = false,
-        double deemphasizedOpacity = DeemphasizedOpacity)
+        bool isWindowFocused = true)
     {
         bool dark = theme == ElementTheme.Dark;
         EnsureBrushes(dark);
@@ -82,11 +76,10 @@ public sealed class FileItemSurfaceStyleCache
         // selections.
         border.BorderThickness = SelectedBorderThickness;
         border.BorderBrush = isSelected && isWindowFocused ? _selectedBorderBrush : _normalBorderBrush;
-        border.Opacity = isCut
-            ? 0.58
-            : isDeemphasized && double.IsFinite(deemphasizedOpacity)
-                ? Math.Clamp(deemphasizedOpacity, 0, 1)
-                : 1.0;
+        // Opacity is deliberately not painted here: the tile
+        // (FileItemSurface.RefreshLowKeyOpacity) owns low-key/cut opacity so a
+        // recycled or re-hosted container cannot be left at a stale value by
+        // whichever pass happened to run last.
     }
 
     private void EnsureBrushes(bool isDark)
