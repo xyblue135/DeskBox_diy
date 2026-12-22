@@ -24,6 +24,9 @@ Windows 10/11 桌面整理工具：真实文件夹驱动的文件格子，附带
 | 未签名发布流水线 | 自带 CI / Release 工作流，安装包未签名时直接拒绝 |
 | 便携模式 | 提供 `make-portable.ps1` 生成便携包，`Bump-DeskBoxVersion.ps1` 一键升版本 |
 
+![Uploading image.png…]()
+
+
 ## 移除的功能
 
 | 内容 | 规模 |
